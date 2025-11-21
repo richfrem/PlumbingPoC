@@ -15,10 +15,67 @@ This document outlines the Continuous Integration (CI) pipeline and the standard
 
 ## Related Documentation
 
+- **[GitHub Repository Setup Guide](./GITHUB_REPO_SETUP.md)** - Configure GitHub Actions, security scanning, and branch protection
+- **[How to Commit Changes](./HOW_TO_COMMIT.md)** - Step-by-step commit guide with pre-commit hook testing
 - **[Git Workflow Guide](./GIT_WORKFLOW.md)** - Detailed guide on git commands, conventional commits, and pre-commit hooks
 - **[ADR-039: CI/CD Pipeline Strategy](../../adrs/039_ci_cd_pipeline.md)** - Architectural decision for CI/CD approach
 - **[ADR-040: Security Scanning Strategy](../../adrs/040_security_scanning_strategy.md)** - Security scanning tools and philosophy
 - **[ADR-041: Git Workflow Automation](../../adrs/041_git_workflow_automation.md)** - Git workflow best practices
+
+## Branching Strategy
+
+This project uses a **three-tier branching strategy** for controlled releases:
+
+```
+feature/* → dev → test → main
+```
+
+### Branch Purposes
+
+| Branch | Purpose | CI Runs | Deployment |
+|--------|---------|---------|------------|
+| `feature/*` | Active development | ✅ On PR | None |
+| `dev` | Integration testing | ✅ On push/PR | Dev environment (optional) |
+| `test` | QA/staging | ✅ On push/PR | Test environment (optional) |
+| `main` | Production-ready | ✅ On push/PR | Production |
+
+### Workflow
+
+1. **Feature Development:**
+   ```bash
+   git checkout -b feature/add-new-feature
+   # Make changes, commit, push
+   git push origin feature/add-new-feature
+   # Create PR: feature/add-new-feature → dev
+   ```
+
+2. **Integration Testing (dev):**
+   - Merge feature PRs into `dev`
+   - CI pipeline runs automatically
+   - Test integration with other features
+
+3. **QA Testing (test):**
+   ```bash
+   # Create PR: dev → test
+   # After approval and CI passes, merge
+   ```
+
+4. **Production Release (main):**
+   ```bash
+   # Create PR: test → main
+   # After approval and CI passes, merge
+   # Tag release: git tag v1.0.0 && git push --tags
+   ```
+
+### Branch Protection
+
+All three branches (`dev`, `test`, `main`) have:
+- ✅ CI pipeline checks (linting, tests, build)
+- ✅ CodeQL security analysis
+- ✅ PR review required (for `test` and `main`)
+- ✅ Status checks must pass before merge
+
+See [GitHub Repository Setup Guide](./GITHUB_REPO_SETUP.md) for configuration details.
 
 ## Workflow Diagram
 
