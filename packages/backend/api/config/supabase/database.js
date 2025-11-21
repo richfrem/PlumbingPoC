@@ -35,14 +35,14 @@ try {
       try {
         dotenv.config();
       } catch (e) {
-        // eslint-disable-next-line no-console
+
         console.warn('Could not load .env using default dotenv behaviour');
       }
     }
   }
 } catch (err) {
   // If anything goes wrong, continue and let the missing env vars be handled later.
-  // eslint-disable-next-line no-console
+
   console.warn('Could not load .env from candidate paths:', err && err.message);
 }
 

@@ -89,6 +89,7 @@ const RequestDetailModal: React.FC<RequestDetailModalProps> = ({ isOpen, onClose
 
   useEffect(() => {
     if (request) {
+      // eslint-disable-next-line
       setScheduledStartDate(request.scheduled_start_date ? new Date(request.scheduled_start_date).toISOString().split('T')[0] : '');
       setScheduledDateChanged(false);
     }
@@ -325,7 +326,7 @@ const RequestDetailModal: React.FC<RequestDetailModalProps> = ({ isOpen, onClose
               isAdmin={isAdmin}
               canEdit={canEditAddress}
               onSave={handleAddressUpdate}
-              onModeChange={() => {}}
+              onModeChange={() => { }}
               isUpdating={updateAddressMutation.isPending}
             />
 

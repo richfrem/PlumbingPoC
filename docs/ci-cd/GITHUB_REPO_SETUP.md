@@ -53,32 +53,44 @@ Dependabot should be automatically enabled once `.github/dependabot.yml` is push
 
 ### 3.2 CodeQL Analysis
 
-CodeQL workflow runs automatically on push/PR to `main` and weekly on Mondays.
+**⚠️ REQUIRES GITHUB ADVANCED SECURITY LICENSE FOR PRIVATE REPOS**
 
-**Verify:**
-1. Go to **Actions** tab
-2. Find "CodeQL Security Analysis" workflow
-3. Check that it runs successfully
+CodeQL is only available for:
+- **Public repositories** (free)
+- **Private repositories with GitHub Advanced Security (GHAS)** license
 
-**View results:**
-1. Go to **Security** → **Code scanning**
-2. View CodeQL alerts (if any)
+**Current Status:** Disabled (workflow exists but is disabled in GitHub UI)
+
+**If you have a public repo or GHAS license:**
+1. Enable the workflow in **Actions** → **CodeQL Security Analysis** → **Enable workflow**
+2. Verify it runs successfully on push/PR to `main` and weekly on Mondays
+3. View results in **Security** → **Code scanning**
+
+**Alternative for private repos without GHAS:**
+- Rely on local pre-commit hooks for basic code quality
+- Use ESLint with security plugins
+- Consider making the repo public if possible
 
 ### 3.3 Secret Scanning
 
-**⚠️ MANUAL SETUP REQUIRED**
+**⚠️ REQUIRES GITHUB ADVANCED SECURITY LICENSE FOR PRIVATE REPOS**
 
-Secret scanning requires manual enablement:
+Secret Scanning is only available for:
+- **Public repositories** (free, enabled by default)
+- **Private repositories with GitHub Advanced Security (GHAS)** license
 
+**Current Status:** Not available (private repo without GHAS license)
+
+**If you have a public repo or GHAS license:**
 1. Go to **Settings** → **Code security and analysis**
 2. Under "Secret scanning":
    - Click **Enable** for "Secret scanning"
    - Click **Enable** for "Push protection" (recommended)
 
-**What it does:**
-- Scans commits for exposed secrets (API keys, tokens, passwords)
-- Blocks pushes containing secrets (if push protection enabled)
-- Alerts you in the Security tab
+**Alternative for private repos without GHAS:**
+- **Local pre-commit hooks** (already configured) - Primary defense
+- Hooks scan for secrets before commits reach GitHub
+- See `.githooks/pre-commit` for implementation
 
 **Test it:**
 ```bash
@@ -103,7 +115,7 @@ Protect the `main` branch to enforce code review and CI checks:
      - ✅ Require branches to be up to date before merging
      - Add required status checks:
        - `Validate (Lint, Test, Build)` (from CI Pipeline)
-       - `Analyze Code` (from CodeQL)
+       - ~~`Analyze Code` (from CodeQL)~~ - Disabled (requires GHAS)
    - ✅ **Require conversation resolution before merging**
    - ✅ **Do not allow bypassing the above settings**
 5. Click **Create**
@@ -111,7 +123,7 @@ Protect the `main` branch to enforce code review and CI checks:
 **Result:** All changes to `main` must:
 - Go through a PR
 - Pass CI pipeline (linting, tests, build)
-- Pass CodeQL security analysis
+- ~~Pass CodeQL security analysis~~ (disabled - requires GHAS)
 - Be reviewed and approved
 
 ## Step 5: Configure Notifications
@@ -192,6 +204,8 @@ git commit -m "test: secret scanning"
 
 ### `.github/workflows/codeql.yml`
 
+**Status:** ⚠️ **DISABLED** (requires GitHub Advanced Security license for private repos)
+
 **Purpose:** Security vulnerability scanning
 
 **Triggers:**
@@ -209,6 +223,8 @@ git commit -m "test: secret scanning"
 - Install dependencies (`npm ci`)
 - Perform CodeQL analysis
 - Upload results to GitHub Security tab
+
+**Note:** This workflow file exists but is disabled in the GitHub UI. It will fail if enabled without a GHAS license.
 
 ### `.github/dependabot.yml`
 

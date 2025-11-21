@@ -326,7 +326,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isClosable = false, onClose
     };
 
     try {
-      let profileExists = !!contextProfile;
+      const profileExists = !!contextProfile;
 
       if (profileExists) {
         await apiClient.put('/profile', profilePayload);

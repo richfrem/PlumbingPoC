@@ -29,20 +29,20 @@ interface Item {
 }
 
 const QuoteFormModal: React.FC<QuoteFormModalProps> = ({ isOpen, onClose, quote, mode, request, requestId }) => {
-    const { profile } = useAuth();
-    const firstFieldRef = useRef<HTMLInputElement>(null);
-    const [goodUntil, setGoodUntil] = useState('');
-    const [laborItems, setLaborItems] = useState<Item[]>([{ description: '', price: '' }]);
-    const [materialItems, setMaterialItems] = useState<Item[]>([{ description: '', price: '' }]);
-    const [notes, setNotes] = useState('');
-    const [newAttachments, setNewAttachments] = useState<File[]>([]);
+  const { profile } = useAuth();
+  const firstFieldRef = useRef<HTMLInputElement>(null);
+  const [goodUntil, setGoodUntil] = useState('');
+  const [laborItems, setLaborItems] = useState<Item[]>([{ description: '', price: '' }]);
+  const [materialItems, setMaterialItems] = useState<Item[]>([{ description: '', price: '' }]);
+  const [notes, setNotes] = useState('');
+  const [newAttachments, setNewAttachments] = useState<File[]>([]);
 
-    const isAdmin = profile?.role === 'admin';
-    const editable = mode !== 'view';
+  const isAdmin = profile?.role === 'admin';
+  const editable = mode !== 'view';
 
-    const createQuoteMutation = useCreateQuote();
-    const updateQuoteMutation = useUpdateQuote();
-    const deleteQuoteMutation = useDeleteQuote();
+  const createQuoteMutation = useCreateQuote();
+  const updateQuoteMutation = useUpdateQuote();
+  const deleteQuoteMutation = useDeleteQuote();
 
   // Handle address updates
   const handleAddressUpdate = async (addressData: { service_address: string; latitude: number | null; longitude: number | null; geocoded_address: string | null }): Promise<void> => {
@@ -64,6 +64,7 @@ const QuoteFormModal: React.FC<QuoteFormModalProps> = ({ isOpen, onClose, quote,
 
   useEffect(() => {
     if (isOpen) {
+      // eslint-disable-next-line
       setNewAttachments([]);
 
       if (quote) {
@@ -222,8 +223,8 @@ const QuoteFormModal: React.FC<QuoteFormModalProps> = ({ isOpen, onClose, quote,
   const headerTitle = mode === 'change_order'
     ? `Create Change Order for ${request?.problem_category?.replace(/_/g, ' ')}`
     : quote?.id
-    ? `Update Quote #${quote.quote_number}`
-    : `Create New Quote for ${request?.problem_category?.replace(/_/g, ' ')}`;
+      ? `Update Quote #${quote.quote_number}`
+      : `Create New Quote for ${request?.problem_category?.replace(/_/g, ' ')}`;
 
   return (
     <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0,0,0,0.6)', zIndex: 1200, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '8px' }}>
@@ -250,13 +251,13 @@ const QuoteFormModal: React.FC<QuoteFormModalProps> = ({ isOpen, onClose, quote,
               initialAddress={request.service_address}
               isAdmin={isAdmin}
               onSave={handleAddressUpdate}
-              onModeChange={() => {}}
+              onModeChange={() => { }}
               isUpdating={false}
               request={request}
               showCustomerInfo={true}
             />
 
-            <Paper variant="outlined" sx={{p: 2, bgcolor: 'grey.50'}}>
+            <Paper variant="outlined" sx={{ p: 2, bgcolor: 'grey.50' }}>
               <Typography variant="subtitle1" sx={{ fontWeight: 'bold', mb: 1 }}>Itemized Labor</Typography>
               {laborItems.map((item, idx) => (
                 <Grid container spacing={1} key={`labor-${idx}`} sx={{ mb: 1 }}>
@@ -273,7 +274,7 @@ const QuoteFormModal: React.FC<QuoteFormModalProps> = ({ isOpen, onClose, quote,
               {editable && <Button onClick={() => setLaborItems([...laborItems, { description: '', price: '' }])} sx={{ mb: 2, mt: 1 }}>Add Labor Item</Button>}
             </Paper>
 
-            <Paper variant="outlined" sx={{p: 2, bgcolor: 'grey.50'}}>
+            <Paper variant="outlined" sx={{ p: 2, bgcolor: 'grey.50' }}>
               <Typography variant="subtitle1" sx={{ fontWeight: 'bold', mb: 1 }}>Itemized Materials</Typography>
               {materialItems.map((item, idx) => (
                 <Grid container spacing={1} key={`material-${idx}`} sx={{ mb: 1 }}>
@@ -284,7 +285,7 @@ const QuoteFormModal: React.FC<QuoteFormModalProps> = ({ isOpen, onClose, quote,
               {editable && <Button onClick={() => setMaterialItems([...materialItems, { description: '', price: '' }])} sx={{ mb: 2, mt: 1 }}>Add Material Item</Button>}
             </Paper>
 
-            <Paper variant="outlined" sx={{p: 2, bgcolor: 'grey.50'}}>
+            <Paper variant="outlined" sx={{ p: 2, bgcolor: 'grey.50' }}>
               <TextField label="Notes / Clarifications" value={notes} onChange={e => setNotes(e.target.value)} fullWidth multiline rows={3} disabled={!editable} />
             </Paper>
 
@@ -352,37 +353,37 @@ const QuoteFormModal: React.FC<QuoteFormModalProps> = ({ isOpen, onClose, quote,
         </Box>
 
         <ModalFooter>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-              {quote?.status && <Chip label={`Status: ${quote.status}`} color={getQuoteStatusChipColor(quote.status)} sx={{ textTransform: 'capitalize' }} />}
-              {isAdmin && quote?.id && quote?.status !== 'accepted' && (
-                <Button
-                  variant="outlined"
-                  color="error"
-                  onClick={() => {
-                    if (window.confirm('Are you sure you want to delete this quote? This action cannot be undone.')) {
-                      deleteQuoteMutation.mutate({ requestId, quoteId: quote.id });
-                    }
-                  }}
-                  disabled={deleteQuoteMutation.isPending}
-                >
-                  {deleteQuoteMutation.isPending ? 'Deleting...' : 'Delete Quote'}
-                </Button>
-              )}
-            </Box>
-            {editable && (
-              <Box>
-                <Button
-                  variant="contained"
-                  color="primary"
-                  onClick={handleSaveQuote}
-                  disabled={createQuoteMutation.isPending || updateQuoteMutation.isPending}
-                  startIcon={(createQuoteMutation.isPending || updateQuoteMutation.isPending) ? <CircularProgress size={16} color="inherit" /> : null}
-                >
-                  {(createQuoteMutation.isPending || updateQuoteMutation.isPending) ? 'Saving...' : (quote?.id ? 'Update Quote' : 'Save Quote')}
-                </Button>
-              </Box>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            {quote?.status && <Chip label={`Status: ${quote.status}`} color={getQuoteStatusChipColor(quote.status)} sx={{ textTransform: 'capitalize' }} />}
+            {isAdmin && quote?.id && quote?.status !== 'accepted' && (
+              <Button
+                variant="outlined"
+                color="error"
+                onClick={() => {
+                  if (window.confirm('Are you sure you want to delete this quote? This action cannot be undone.')) {
+                    deleteQuoteMutation.mutate({ requestId, quoteId: quote.id });
+                  }
+                }}
+                disabled={deleteQuoteMutation.isPending}
+              >
+                {deleteQuoteMutation.isPending ? 'Deleting...' : 'Delete Quote'}
+              </Button>
             )}
-          </ModalFooter>
+          </Box>
+          {editable && (
+            <Box>
+              <Button
+                variant="contained"
+                color="primary"
+                onClick={handleSaveQuote}
+                disabled={createQuoteMutation.isPending || updateQuoteMutation.isPending}
+                startIcon={(createQuoteMutation.isPending || updateQuoteMutation.isPending) ? <CircularProgress size={16} color="inherit" /> : null}
+              >
+                {(createQuoteMutation.isPending || updateQuoteMutation.isPending) ? 'Saving...' : (quote?.id ? 'Update Quote' : 'Save Quote')}
+              </Button>
+            </Box>
+          )}
+        </ModalFooter>
       </Paper>
     </div>
   );

@@ -24,8 +24,12 @@ Create a checklist to walk through the manual steps required to fully configure 
 - [ ] **Verify CI workflow** (`.github/workflows/ci.yml`) is detected in the Actions tab.
 - [ ] **Verify CodeQL workflow** (`.github/workflows/codeql.yml`) is detected.
 - [ ] **Enable Secret Scanning** (Settings → Code security and analysis → Secret scanning).
+  - *Note: If option is missing, it requires a public repo or GHAS license. Rely on local pre-commit hooks.*
 - [ ] **Enable Push protection** (optional but recommended).
-- [ ] **Confirm Dependabot** is active (Security → Dependabot).
+- [x] **Confirm Dependabot** is active (Security → Dependabot).
+  - [x] Dependabot alerts enabled
+  - [x] Dependabot security updates enabled
+  - [x] Grouped security updates enabled
 - [ ] **Run manual test steps** from `GITHUB_REPO_SETUP.md` (push config, test secret scanning, etc.).
 - [ ] **Configure branch protection** for `dev` (require status checks, PR reviews).
 - [ ] **Document any issues** and update `docs/ci-cd/README.md` if needed.

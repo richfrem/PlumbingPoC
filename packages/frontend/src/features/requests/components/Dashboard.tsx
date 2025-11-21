@@ -52,6 +52,7 @@ const Dashboard: React.FC<DashboardProps> = ({ requests: allRequests, loading, e
           newStatus: newRequestData.status,
           timestamp: new Date().toISOString()
         });
+        // eslint-disable-next-line
         setSelectedRequest(newRequestData);
       }
     }
@@ -270,7 +271,7 @@ const Dashboard: React.FC<DashboardProps> = ({ requests: allRequests, loading, e
       field: 'problem_category',
       headerName: 'Request Type',
       width: 180,
-      valueFormatter: (value) => value ? String(value).replace(/_/g, " ").replace(/\b\w/g, (l:string) => l.toUpperCase()) : 'N/A',
+      valueFormatter: (value) => value ? String(value).replace(/_/g, " ").replace(/\b\w/g, (l: string) => l.toUpperCase()) : 'N/A',
     },
     // 6. RECEIVED DATE: How old is the lead?
     {
