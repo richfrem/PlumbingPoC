@@ -42,7 +42,7 @@ docs/Tasks/
 code_snapshot.txt
 playwright-report/
 test-results/
-capture_code_snapshot.js
+## capture_code_snapshot.js
 all_markdown_and_code_snapshot_llm_distilled.txt
 docs/screenshots_redacted/
 redact_personal_info.py

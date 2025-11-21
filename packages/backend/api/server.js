@@ -7,6 +7,9 @@ import cors from 'cors';
 // Locally, it loads the .env file as needed.
 import dotenv from 'dotenv';
 dotenv.config({ path: '../../.env' });
+import logger from './utils/logger.js';
+import AppError from './utils/appError.js';
+import globalErrorHandler from './middleware/errorMiddleware.js';
 
 import requestRoutes from './routes/requestRoutes.js';
 import userRoutes from './routes/userRoutes.js';
@@ -34,13 +37,11 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'API is healthy' });
 });
 
-app.use((err, req, res, next) => {
-  console.error('[GLOBAL ERROR HANDLER]', err);
-  res.status(500).json({
-    error: 'An unexpected error occurred on the server.',
-    details: process.env.NODE_ENV === 'development' ? err.message : undefined,
-  });
+app.all('*', (req, res, next) => {
+  next(new AppError(`Can't find ${req.originalUrl} on this server!`, 404));
 });
+
+app.use(globalErrorHandler);
 
 // The serverless wrapper will import this `app` object.
 export default app;

@@ -14,7 +14,9 @@
     "start:api": "npm run start --workspace=@plumbingpoc/backend",
     "test": "vitest",
     "test:ci": "vitest run",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint . --ext .js,.jsx,.ts,.tsx --report-unused-disable-directives --max-warnings 0",
+    "test:unit": "vitest run"
   },
   "dependencies": {
     "@emotion/react": "^11.11.4",

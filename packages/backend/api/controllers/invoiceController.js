@@ -1,7 +1,7 @@
 // packages/backend/api/controllers/invoiceController.js
 
 import { database as supabase } from '../config/supabase/index.js';
-import { logger } from '../../src/lib/logger.js';
+import logger from '../utils/logger.js';
 
 /**
  * Create a new invoice for a completed request
@@ -11,7 +11,7 @@ export async function createInvoice(req, res) {
     const { requestId } = req.params;
     const { line_items, subtotal, tax_amount, total, due_date, notes, payment_method } = req.body;
 
-    logger.log('📄 Creating invoice for request:', requestId);
+    logger.info('📄 Creating invoice for request:', requestId);
 
     // Verify request exists and is completed
     const { data: request, error: requestError } = await supabase
@@ -71,7 +71,7 @@ export async function createInvoice(req, res) {
       return res.status(500).json({ error: 'Failed to link invoice to request' });
     }
 
-    logger.log('✅ Invoice created successfully:', invoice.id);
+    logger.info('✅ Invoice created successfully:', invoice.id);
     res.status(201).json(invoice);
 
   } catch (error) {
@@ -182,7 +182,7 @@ export async function updateInvoice(req, res) {
       return res.status(500).json({ error: 'Failed to update invoice' });
     }
 
-    logger.log('✅ Invoice updated successfully:', id);
+    logger.info('✅ Invoice updated successfully:', id);
     res.json(invoice);
 
   } catch (error) {
@@ -246,7 +246,7 @@ export async function markInvoiceAsPaid(req, res) {
       console.error('❌ Error updating request status to paid:', requestUpdateError);
     }
 
-    logger.log('✅ Invoice marked as paid:', id);
+    logger.info('✅ Invoice marked as paid:', id);
     res.json(updatedInvoice);
 
   } catch (error) {

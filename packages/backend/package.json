@@ -5,5 +5,8 @@
   "main": "api/server.js",
   "scripts": {
     "start": "node start.js"
+  },
+  "dependencies": {
+    "winston": "^3.18.3"
   }
 }

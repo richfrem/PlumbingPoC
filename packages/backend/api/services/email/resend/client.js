@@ -2,6 +2,7 @@
 
 import { Resend } from 'resend';
 import { database as supabase } from '../../../config/supabase/index.js';
+import logger from '../../../utils/logger.js';
 
 // Load environment variables correctly.
 const resend = new Resend(process.env.RESEND_API_KEY);
@@ -15,18 +16,18 @@ const RESEND_FROM_EMAIL = process.env.RESEND_FROM_EMAIL || 'AquaFlow Plumbing <n
  */
 // requestId is optional but should be provided by callers so audit rows can link to a request
 const sendEmail = async ({ to, subject, html, text, requestId = null }) => {
-  console.log(`[LOG] 📧 EMAIL DEBUG: RESEND_ENABLED = ${RESEND_ENABLED}`);
-  console.log(`[LOG] 📧 EMAIL DEBUG: Attempting to send email from: ${RESEND_FROM_EMAIL}`);
-  console.log(`[LOG] 📧 EMAIL DEBUG: Attempting to send email to: ${to}`);
-  console.log(`[LOG] 📧 EMAIL DEBUG: Subject: ${subject}`);
+  logger.info(`[LOG] 📧 EMAIL DEBUG: RESEND_ENABLED = ${RESEND_ENABLED}`);
+  logger.info(`[LOG] 📧 EMAIL DEBUG: Attempting to send email from: ${RESEND_FROM_EMAIL}`);
+  logger.info(`[LOG] 📧 EMAIL DEBUG: Attempting to send email to: ${to}`);
+  logger.info(`[LOG] 📧 EMAIL DEBUG: Subject: ${subject}`);
 
   if (!RESEND_ENABLED) {
-    console.log('[LOG] ❌ EMAIL DISABLED: Resend is disabled. Email not sent.');
+    logger.info('[LOG] ❌ EMAIL DISABLED: Resend is disabled. Email not sent.');
     return { success: false, message: 'Email sending is disabled' };
   }
 
   try {
-    console.log('[LOG] 📤 EMAIL DEBUG: Calling Resend API...');
+    logger.info('[LOG] 📤 EMAIL DEBUG: Calling Resend API...');
     const { data, error } = await resend.emails.send({
       from: RESEND_FROM_EMAIL,
       to,
@@ -36,7 +37,7 @@ const sendEmail = async ({ to, subject, html, text, requestId = null }) => {
     });
 
     if (error) {
-      console.error('❌ EMAIL ERROR: Resend Error:', error);
+      logger.error('❌ EMAIL ERROR: Resend Error:', error);
       // Persist failure if possible
       try {
         await supabase.from('email_audit').insert({
@@ -48,12 +49,12 @@ const sendEmail = async ({ to, subject, html, text, requestId = null }) => {
           created_at: new Date().toISOString()
         });
       } catch (persistErr) {
-        console.warn('Could not persist email_audit (error):', persistErr?.message || persistErr);
+        logger.warn('Could not persist email_audit (error):', persistErr?.message || persistErr);
       }
       return { error };
     }
 
-    console.log('[LOG] ✅ EMAIL SUCCESS: Email sent successfully:', data);
+    logger.info('[LOG] ✅ EMAIL SUCCESS: Email sent successfully:', data);
 
     // Persist send audit if supabase is available
     try {
@@ -66,12 +67,12 @@ const sendEmail = async ({ to, subject, html, text, requestId = null }) => {
         created_at: new Date().toISOString()
       });
     } catch (persistErr) {
-      console.warn('Could not persist email_audit (success):', persistErr?.message || persistErr);
+      logger.warn('Could not persist email_audit (success):', persistErr?.message || persistErr);
     }
 
     return { data };
   } catch (error) {
-    console.error('❌ EMAIL FAILED: Failed to send email:', error);
+    logger.error('❌ EMAIL FAILED: Failed to send email:', error);
     try {
       await supabase.from('email_audit').insert({
         request_id: requestId || null,
@@ -82,7 +83,7 @@ const sendEmail = async ({ to, subject, html, text, requestId = null }) => {
         created_at: new Date().toISOString()
       });
     } catch (persistErr) {
-      console.warn('Could not persist email_audit (exception):', persistErr?.message || persistErr);
+      logger.warn('Could not persist email_audit (exception):', persistErr?.message || persistErr);
     }
     return { error };
   }
@@ -103,17 +104,17 @@ const getRequestUrl = (requestId) => {
 const sendRequestSubmittedEmail = (request) => {
   const recipientEmail = getRecipientEmail(request);
   if (!recipientEmail) {
-    console.log('[LOG] 📧 EMAIL DEBUG: No recipient email found on request. Aborting sendRequestSubmittedEmail.');
-    console.log('[LOG] 📧 EMAIL DEBUG: request.user_profiles =', request?.user_profiles);
+    logger.info('[LOG] 📧 EMAIL DEBUG: No recipient email found on request. Aborting sendRequestSubmittedEmail.');
+    logger.info('[LOG] 📧 EMAIL DEBUG: request.user_profiles =', request?.user_profiles);
     return;
   }
 
   // Extra debug information to help trace any delivery issues
-  console.log('[LOG] 📧 EMAIL DEBUG: Preparing to send request-submitted email');
-  console.log('[LOG] 📧 EMAIL DEBUG: RESEND_ENABLED =', RESEND_ENABLED);
-  console.log('[LOG] 📧 EMAIL DEBUG: RESEND_FROM_EMAIL =', RESEND_FROM_EMAIL);
-  console.log('[LOG] 📧 EMAIL DEBUG: recipientEmail =', recipientEmail);
-  console.log('[LOG] 📧 EMAIL DEBUG: request.id =', request?.id);
+  logger.info('[LOG] 📧 EMAIL DEBUG: Preparing to send request-submitted email');
+  logger.info('[LOG] 📧 EMAIL DEBUG: RESEND_ENABLED =', RESEND_ENABLED);
+  logger.info('[LOG] 📧 EMAIL DEBUG: RESEND_FROM_EMAIL =', RESEND_FROM_EMAIL);
+  logger.info('[LOG] 📧 EMAIL DEBUG: recipientEmail =', recipientEmail);
+  logger.info('[LOG] 📧 EMAIL DEBUG: request.id =', request?.id);
 
   const requestUrl = getRequestUrl(request.id);
   const subject = `Your request has been received!`;
@@ -128,7 +129,7 @@ const sendRequestSubmittedEmail = (request) => {
   const asapFlag = request.asap ? 'Yes' : 'No';
   const scheduled = request.scheduled_date ? new Date(request.scheduled_date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : (request.asap ? 'ASAP' : 'Not scheduled');
   const rawSummary = request.description || '';
-  const htmlSummary = rawSummary.length > 400 ? `${rawSummary.slice(0,400)}…` : rawSummary;
+  const htmlSummary = rawSummary.length > 400 ? `${rawSummary.slice(0, 400)}…` : rawSummary;
 
   const html = `
     <div style="font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; max-width:600px; margin:0 auto;">
@@ -186,7 +187,7 @@ const sendStatusUpdateEmail = (request) => {
   // Shared field formatting
   const humanizedCategory = request.problem_category ? request.problem_category.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'N/A';
   const rawSummary = request.description || '';
-  const htmlSummary = rawSummary.length > 300 ? `${rawSummary.slice(0,300)}…` : rawSummary;
+  const htmlSummary = rawSummary.length > 300 ? `${rawSummary.slice(0, 300)}…` : rawSummary;
   const asapFlag = request.asap ? 'Yes' : 'No';
   const scheduled = request.scheduled_date ? new Date(request.scheduled_date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : (request.asap ? 'ASAP' : 'Not scheduled');
   const customerName = request.user_profiles?.name || 'N/A';
@@ -216,21 +217,21 @@ const sendStatusUpdateEmail = (request) => {
 };
 
 const sendQuoteAddedEmail = (request, quote) => {
-    const recipientEmail = getRecipientEmail(request);
-    if (!recipientEmail) return;
+  const recipientEmail = getRecipientEmail(request);
+  if (!recipientEmail) return;
 
-    const requestUrl = getRequestUrl(request.id);
-    const subject = `You have a new quote for your request`;
-    const humanizedCategory = request.problem_category ? request.problem_category.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'N/A';
-    const rawSummary = request.description || '';
-    const htmlSummary = rawSummary.length > 300 ? `${rawSummary.slice(0,300)}…` : rawSummary;
-    const asapFlag = request.asap ? 'Yes' : 'No';
-    const scheduled = request.scheduled_date ? new Date(request.scheduled_date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : (request.asap ? 'ASAP' : 'Not scheduled');
-    const customerName = request.user_profiles?.name || 'N/A';
-    const customerPhone = request.user_profiles?.phone || 'N/A';
-    const serviceAddress = request.service_address || 'N/A';
+  const requestUrl = getRequestUrl(request.id);
+  const subject = `You have a new quote for your request`;
+  const humanizedCategory = request.problem_category ? request.problem_category.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'N/A';
+  const rawSummary = request.description || '';
+  const htmlSummary = rawSummary.length > 300 ? `${rawSummary.slice(0, 300)}…` : rawSummary;
+  const asapFlag = request.asap ? 'Yes' : 'No';
+  const scheduled = request.scheduled_date ? new Date(request.scheduled_date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : (request.asap ? 'ASAP' : 'Not scheduled');
+  const customerName = request.user_profiles?.name || 'N/A';
+  const customerPhone = request.user_profiles?.phone || 'N/A';
+  const serviceAddress = request.service_address || 'N/A';
 
-    const html = `
+  const html = `
       <div style="font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; max-width:600px; margin:0 auto;">
         <p style="color:#374151">A new quote for <strong>$${quote.quote_amount.toFixed(2)}</strong> has been added to your request.</p>
         <p style="text-align:center; margin:16px 0;"><a href="${requestUrl}" style="background:#10b981;color:white;padding:10px 16px;border-radius:6px;text-decoration:none;display:inline-block">View quote</a></p>
@@ -246,7 +247,7 @@ const sendQuoteAddedEmail = (request, quote) => {
       </div>
     `;
 
-    const text = `A new quote for $${quote.quote_amount.toFixed(2)} has been added.\n\nRequest ID: ${request.id}\nSummary: ${rawSummary}\nType: ${humanizedCategory}\nEmergency?: ${asapFlag}\nScheduled: ${scheduled}\nService address: ${serviceAddress}\nCustomer: ${customerName} — ${customerPhone}\n\nView it here: ${requestUrl}\n\nThanks,\nPlumbing POC`;
+  const text = `A new quote for $${quote.quote_amount.toFixed(2)} has been added.\n\nRequest ID: ${request.id}\nSummary: ${rawSummary}\nType: ${humanizedCategory}\nEmergency?: ${asapFlag}\nScheduled: ${scheduled}\nService address: ${serviceAddress}\nCustomer: ${customerName} — ${customerPhone}\n\nView it here: ${requestUrl}\n\nThanks,\nPlumbing POC`;
 
   return sendEmail({ to: recipientEmail, subject, html, text, requestId: request.id });
 };
@@ -259,7 +260,7 @@ const sendFollowUpEmail = (request) => {
   const subject = `Following up on your quote for ${request.problem_category.replace(/_/g, ' ')}`;
   const humanizedCategory = request.problem_category ? request.problem_category.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'N/A';
   const rawSummary = request.description || '';
-  const htmlSummary = rawSummary.length > 300 ? `${rawSummary.slice(0,300)}…` : rawSummary;
+  const htmlSummary = rawSummary.length > 300 ? `${rawSummary.slice(0, 300)}…` : rawSummary;
   const asapFlag = request.asap ? 'Yes' : 'No';
   const scheduled = request.scheduled_date ? new Date(request.scheduled_date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : (request.asap ? 'ASAP' : 'Not scheduled');
   const customerName = request.user_profiles?.name || 'N/A';

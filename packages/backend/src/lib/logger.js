@@ -1,13 +1,23 @@
-// packages/backend/src/lib/logger.js
-// Simple logger for backend - uses console.log directly
-// since backend doesn't need environment-controlled logging like frontend
+import winstonLogger from '../../api/utils/logger.js';
 
+// Compatibility wrapper for legacy logger usage
 const logger = {
-  log: (...args) => console.log('[LOG]', ...args),
-  error: (...args) => console.error('[ERROR]', ...args),
-  warn: (...args) => console.warn('[WARN]', ...args),
-  info: (...args) => console.info('[INFO]', ...args),
-  debug: (...args) => console.debug('[DEBUG]', ...args)
+  // Map legacy .log() to .info()
+  log: (...args) => winstonLogger.info(args.map(arg =>
+    typeof arg === 'object' ? JSON.stringify(arg) : arg
+  ).join(' ')),
+
+  info: (...args) => winstonLogger.info(args.map(arg =>
+    typeof arg === 'object' ? JSON.stringify(arg) : arg
+  ).join(' ')),
+
+  warn: (...args) => winstonLogger.warn(args.map(arg =>
+    typeof arg === 'object' ? JSON.stringify(arg) : arg
+  ).join(' ')),
+
+  error: (...args) => winstonLogger.error(args.map(arg =>
+    typeof arg === 'object' ? JSON.stringify(arg) : arg
+  ).join(' ')),
 };
 
 export { logger };
