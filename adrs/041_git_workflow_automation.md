@@ -10,7 +10,7 @@
 
 ## Context
 
-During the implementation of GitHub Advanced Security (TASK-008), the question arose: should we automate git operations (staging, committing, pushing) via scripts to streamline the developer workflow?
+During the implementation of GitHub Advanced Security (TASK-0067), the question arose: should we automate git operations (staging, committing, pushing) via scripts to streamline the developer workflow?
 
 This is a common question in modern development, especially when dealing with:
 - Multiple files to stage across different directories
@@ -267,7 +267,7 @@ git commit -m "feat(security): configure GitHub Advanced Security
 - Add CodeQL for security analysis
 - Update CI/CD docs with security guide
 
-Refs: TASK-008, ADR-040"
+Refs: TASK-0067, ADR-040"
 
 # 5. Push to remote
 git push origin main

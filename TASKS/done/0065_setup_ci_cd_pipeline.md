@@ -43,4 +43,4 @@ Establish a Continuous Integration (CI) pipeline using GitHub Actions. This ensu
 
 ## 4. Notes
 
-This task established the **basic CI pipeline**. Additional security features (Dependabot, CodeQL, Secret Scanning) are tracked in TASK-008.
+This task established the **basic CI pipeline**. Additional security features (Dependabot, CodeQL, Secret Scanning) are tracked in TASK-0067.

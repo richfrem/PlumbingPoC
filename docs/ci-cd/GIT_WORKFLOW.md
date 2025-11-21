@@ -64,7 +64,7 @@ git commit -m "feat(security): configure GitHub Advanced Security
 - Add CodeQL for security analysis
 - Update CI/CD docs with security guide
 
-Refs: TASK-008, ADR-040"
+Refs: TASK-0067, ADR-040"
 
 # Push to remote
 git push origin feature/add-security-scanning
@@ -197,7 +197,7 @@ git commit -m "feat(security): add Dependabot and CodeQL workflows
 
 This implements the security scanning layer documented in ADR-040.
 
-Refs: TASK-008, ADR-040"
+Refs: TASK-0067, ADR-040"
 
 # Bug fix with issue reference
 git commit -m "fix(auth): handle null user response from Supabase

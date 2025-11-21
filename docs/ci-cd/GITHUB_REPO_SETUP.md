@@ -7,7 +7,7 @@ This guide documents how to configure the PlumbingPOC GitHub repository to enabl
 - Admin access to the GitHub repository
 - Repository: `https://github.com/richfrem/PlumbingPoC`
 
-## Step 1: Enable GitHub Actions
+## Step 1: Enable GitHub Actions (done)
 
 GitHub Actions should be enabled by default, but verify:
 
@@ -19,7 +19,7 @@ GitHub Actions should be enabled by default, but verify:
    - ✅ **Allow GitHub Actions to create and approve pull requests**
 4. Click **Save**
 
-## Step 2: Verify Workflows Are Detected
+## Step 2: Verify Workflows Are Detected (done)
 
 After pushing workflow files to `.github/workflows/`, GitHub should automatically detect them:
 
@@ -40,7 +40,7 @@ After pushing workflow files to `.github/workflows/`, GitHub should automaticall
 Dependabot should be automatically enabled once `.github/dependabot.yml` is pushed.
 
 **Verify:**
-1. Go to **Settings** → **Code security and analysis**
+1. Go to **Security** → **Code security and analysis**
 2. Under "Dependabot", you should see:
    - ✅ **Dependabot alerts** - Enabled
    - ✅ **Dependabot security updates** - Enabled
@@ -317,7 +317,7 @@ npm audit
 - [How to Commit Guide](./HOW_TO_COMMIT.md)
 - [ADR-039: CI/CD Pipeline Strategy](../../adrs/039_ci_cd_pipeline.md)
 - [ADR-040: Security Scanning Strategy](../../adrs/040_security_scanning_strategy.md)
-- [Manual Setup Guide](../../TASKS/in-progress/008_MANUAL_SETUP_GUIDE.md)
+- [Manual Setup Guide](../../TASKS/in-progress/0067_MANUAL_SETUP_GUIDE.md)
 
 ## External Resources
 

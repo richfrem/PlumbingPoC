@@ -3,7 +3,7 @@
 **Status:** proposed
 **Date:** 2025-11-21
 **Deciders:** Gemini 3 "Antigravity"
-**Technical Story:** Production Hardening - TASK-008
+**Technical Story:** Production Hardening - TASK-0067
 **Related Documents:** `docs/ci-cd/README.md`, `adrs/039_ci_cd_pipeline.md`
 
 ---
@@ -118,7 +118,7 @@ Both must pass before a PR can be merged (with branch protection enabled).
 
 ## Implementation Plan
 
-See TASK-008 for detailed implementation steps.
+See TASK-0067 for detailed implementation steps.
 
 ## Success Metrics
 

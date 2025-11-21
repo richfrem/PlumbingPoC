@@ -92,7 +92,7 @@ git commit -m "feat(security): configure GitHub Advanced Security
 - Add CodeQL workflow for security analysis
 - Update CI/CD documentation with security guide
 
-Refs: TASK-008, ADR-040"
+Refs: TASK-0067, ADR-040"
 ```
 
 ### Step 5: Pre-commit Hook Validation
@@ -136,7 +136,7 @@ git push origin feature/branch-name
 git push origin main
 ```
 
-## Example: Committing TASK-008 Security Configuration
+## Example: Committing TASK-0067 Security Configuration
 
 ```bash
 # 1. Check status
@@ -182,7 +182,7 @@ Deliverables:
 - adrs/041_git_workflow_automation.md (no automated git scripts)
 - TASKS/backlog/009_enhance_precommit_hooks.md (future ESLint/Prettier integration)
 
-Refs: TASK-008, ADR-040, ADR-041"
+Refs: TASK-0067, ADR-040, ADR-041"
 
 # 5. Pre-commit hook runs automatically (validates no secrets)
 

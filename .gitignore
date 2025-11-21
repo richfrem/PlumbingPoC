@@ -37,7 +37,7 @@ tests/e2e/debug/
 .secrets.baseline
 # Ignore ConsultantPlanning and Tasks folders in docs
 docs/ConsultantPlanning/
-docs/Tasks/
+#docs/Tasks/
 
 code_snapshot.txt
 playwright-report/

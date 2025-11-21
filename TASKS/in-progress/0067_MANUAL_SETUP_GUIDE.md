@@ -1,6 +1,6 @@
 # GitHub Advanced Security - Manual Setup Steps
 
-This document outlines the manual steps required to complete TASK-008 after the automated configuration files have been created.
+This document outlines the manual steps required to complete TASK-0067 after the automated configuration files have been created.
 
 ## Automated Setup (✅ Complete)
 
@@ -28,9 +28,9 @@ git commit -m "feat: Configure GitHub Advanced Security (Dependabot, CodeQL)
 - Add Dependabot configuration for npm and GitHub Actions
 - Add CodeQL workflow for security analysis
 - Update CI/CD documentation with security scanning guide
-- Move TASK-008 to in-progress
+- Move TASK-0067 to in-progress
 
-Refs: TASK-008, ADR-040"
+Refs: TASK-0067, ADR-040"
 
 # Push to GitHub
 git push origin main

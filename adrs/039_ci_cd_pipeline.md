@@ -44,7 +44,7 @@ Developers are encouraged to run verification steps **before pushing**:
 -   **Cost:** Free tier sufficient for our scale
 -   **Speed:** Fast execution with caching, parallelizable jobs (future optimization)
 
-### Layer 3: Security Scanning (Planned - TASK-008)
+### Layer 3: Security Scanning (Planned - TASK-0067)
 
 Automated security checks will run in parallel with CI:
 -   **Dependabot:** Dependency vulnerability scanning
