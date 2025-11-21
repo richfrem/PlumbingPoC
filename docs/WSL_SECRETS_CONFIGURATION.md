@@ -60,7 +60,7 @@ If you prefer clicking through menus instead of using PowerShell:
 3.  Enter the following details:
     *   **Variable name:** `WSLENV`
     *   **Variable value:** A colon-separated list of the *names* of the variables you want to share.
-    *   *Example Value:* `HUGGING_FACE_TOKEN:GEMINI_API_KEY:OPENAI_API_KEY`
+    *   *Example Value:* `VAR1:VAR2:VAR3` (replace with your actual secret variable names)
 4.  Click **OK** to save.
 
 ## Step 3: Verify in WSL
