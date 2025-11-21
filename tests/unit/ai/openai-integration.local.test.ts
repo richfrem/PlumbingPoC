@@ -89,6 +89,18 @@ vi.mock("../../../packages/backend/src/lib/logger.js", () => ({
   },
 }));
 
+// Mock Supabase client to avoid "Supabase URL missing" error
+vi.mock("../../../packages/backend/api/config/supabase/database.js", () => ({
+  default: {
+    from: vi.fn().mockReturnThis(),
+    select: vi.fn().mockReturnThis(),
+    insert: vi.fn().mockReturnThis(),
+    update: vi.fn().mockReturnThis(),
+    eq: vi.fn().mockReturnThis(),
+    single: vi.fn().mockResolvedValue({ data: null, error: null }),
+  },
+}));
+
 describe("OpenAI Integration Agents", () => {
   beforeEach(() => {
     vi.clearAllMocks();
