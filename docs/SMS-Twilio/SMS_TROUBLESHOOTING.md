@@ -56,7 +56,7 @@ await twilio.messages.create({ body, from: fromPhone, to });
 
 ### Issue 4: Phone Number Format
 **Problem:** Phone numbers in database not in E.164 format
-**Symptoms:** Twilio rejects phone numbers like "250-885-7003"
+**Symptoms:** Twilio rejects phone numbers like "250-XXX-XXXX"
 **Root Cause:** Database storing human-readable format
 **Solution:** Added automatic phone number formatting:
 ```javascript

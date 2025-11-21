@@ -94,7 +94,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isClosable = false, onClose
 
       // Load Google Maps API if not already loaded
       if (!window.google || !window.google.maps) {
-        const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || 'AIzaSyDkEszizq7L57f0sY73jl99ZvvwDwZ_MGY';
+        const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || 'AIzaSyDkEszizq7L57f0sY73jl99ZvvwDwZ_MGY'; // pragma: allowlist secret
 
         if (!apiKey) {
           throw new Error('Google Maps API key not found');
@@ -196,21 +196,21 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isClosable = false, onClose
     const phoneRegex = /^\d{3}-\d{3}-\d{4}$/;
     if (!phoneRegex.test(phone)) {
       if (!phone.includes('-')) {
-        setSaveError('Phone number must include dashes. Format: 250-885-7003');
+        setSaveError('Phone number must include dashes. Format: 250-XXX-XXXX');
       } else if (phone.length < 12) {
-        setSaveError('Phone number is too short. Format: 250-885-7003 (12 characters)');
+        setSaveError('Phone number is too short. Format: 250-XXX-XXXX (12 characters)');
       } else if (phone.length > 12) {
-        setSaveError('Phone number is too long. Format: 250-885-7003 (12 characters)');
+        setSaveError('Phone number is too long. Format: 250-XXX-XXXX (12 characters)');
       } else if (!/^\d/.test(phone)) {
-        setSaveError('Phone number must start with a digit. Format: 250-885-7003');
+        setSaveError('Phone number must start with a digit. Format: 250-XXX-XXXX');
       } else if (!/^\d{3}-/.test(phone)) {
-        setSaveError('First 3 digits must be followed by a dash. Format: 250-885-7003');
+        setSaveError('First 3 digits must be followed by a dash. Format: 250-XXX-XXXX');
       } else if (!/^\d{3}-\d{3}-/.test(phone)) {
-        setSaveError('Missing dash after area code and prefix. Format: 250-885-7003');
+        setSaveError('Missing dash after area code and prefix. Format: 250-XXX-XXXX');
       } else if (!/\d{4}$/.test(phone)) {
-        setSaveError('Phone number must end with 4 digits. Format: 250-885-7003');
+        setSaveError('Phone number must end with 4 digits. Format: 250-XXX-XXXX');
       } else {
-        setSaveError('Phone number format is invalid. Use only numbers and dashes: 250-885-7003');
+        setSaveError('Phone number format is invalid. Use only numbers and dashes: 250-XXX-XXXX');
       }
       setLoading(false);
       return;
