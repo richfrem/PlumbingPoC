@@ -1,3 +1,6 @@
+# System files
+.DS_Store
+
 # Local environment variables - IGNORE ALL .env files...
 .env*
 prod_env.env
