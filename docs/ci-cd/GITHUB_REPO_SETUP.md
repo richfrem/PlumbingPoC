@@ -103,28 +103,70 @@ git commit -m "test: secret detection"
 
 ## Step 4: Configure Branch Protection Rules
 
-Protect the `main` branch to enforce code review and CI checks:
+⚠️ **Important:** Branch protection rules are **not enforced** on private repositories with free GitHub accounts. They will only activate if you:
+- Upgrade to GitHub Team or Enterprise
+- Make the repository public
+- However, it's still recommended to configure them now so they're ready when/if you upgrade.
+
+### For Solo Developers (Recommended Setup)
+
+Use a simplified two-tier workflow: `dev` → `main`
+
+#### 4.1 Protect `main` Branch
 
 1. Go to **Settings** → **Branches**
 2. Click **Add branch protection rule**
-3. Branch name pattern: `main`
+3. **Branch name pattern:** `main`
 4. Enable:
-   - ✅ **Require a pull request before merging**
-     - ✅ Require approvals: 1
+   - ✅ **Require a pull request before merging** (forces you to review changes before production)
+   - ❌ **Require approvals** - UNCHECK (not needed for solo dev)
    - ✅ **Require status checks to pass before merging**
-     - ✅ Require branches to be up to date before merging
-     - Add required status checks:
+     - ✅ **Require branches to be up to date before merging**
+     - **Add required status checks:**
        - `Validate (Lint, Test, Build)` (from CI Pipeline)
-       - ~~`Analyze Code` (from CodeQL)~~ - Disabled (requires GHAS)
-   - ✅ **Require conversation resolution before merging**
+       - `CodeQL` (from CodeQL workflow)
+   - ✅ **Require conversation resolution before merging** (optional but good practice)
    - ✅ **Do not allow bypassing the above settings**
 5. Click **Create**
 
 **Result:** All changes to `main` must:
-- Go through a PR
+- Go through a PR (gives you a chance to review)
 - Pass CI pipeline (linting, tests, build)
-- ~~Pass CodeQL security analysis~~ (disabled - requires GHAS)
-- Be reviewed and approved
+- Pass CodeQL security analysis
+- Get a Netlify Deploy Preview for testing
+
+#### 4.2 Protect `dev` Branch
+
+1. Click **Add branch protection rule** again
+2. **Branch name pattern:** `dev`
+3. Enable:
+   - ❌ **Require a pull request before merging** - UNCHECK (allows direct pushes for rapid iteration)
+   - ✅ **Require status checks to pass before merging**
+     - ✅ **Require branches to be up to date before merging**
+     - **Add required status checks:**
+       - `Validate (Lint, Test, Build)`
+       - `CodeQL`
+4. Click **Create**
+
+**Result:** Changes to `dev`:
+- Can be pushed directly (no PR needed)
+- Must still pass CI and security checks
+- Gives you flexibility for rapid development
+
+#### 4.3 Optional: `test` Branch
+
+Only create a `test` branch if you:
+- Have multiple developers
+- Need a dedicated staging environment
+- Want to batch features before production
+
+For solo development, `dev` → `main` is sufficient.
+
+### For Team Development
+
+If you have multiple developers, use a three-tier workflow: `feature/*` → `dev` → `test` → `main`
+
+Configure `test` branch the same as `dev`, and add PR approval requirements to `main` (set "Require approvals" to 1 or 2).
 
 ## Step 5: Configure Notifications
 

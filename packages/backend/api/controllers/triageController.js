@@ -13,6 +13,7 @@ async function runTriageAnalysis(requestData) {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'x-function-secret': process.env.NETLIFY_FUNCTION_SECRET,
       },
       body: JSON.stringify(requestData),
     });
@@ -30,6 +31,9 @@ async function runTriageAnalysis(requestData) {
     // Create a mock Netlify event
     const event = {
       httpMethod: 'POST',
+      headers: {
+        'x-function-secret': process.env.NETLIFY_FUNCTION_SECRET,
+      },
       body: JSON.stringify(requestData)
     };
 
@@ -45,11 +49,11 @@ async function runTriageAnalysis(requestData) {
 }
 
 const triageRequest = async (req, res) => {
-  const {requestId} = req.params;
+  const { requestId } = req.params;
 
   try {
     // 1. Fetch the request details
-    const {data: request, error: requestError} = await supabase
+    const { data: request, error: requestError } = await supabase
       .from('requests')
       .select('*')
       .eq('id', requestId)
@@ -63,7 +67,7 @@ const triageRequest = async (req, res) => {
     const analysis = await runTriageAnalysis(request);
 
     // 3. Update the request in the database
-    const {error: updateError} = await supabase
+    const { error: updateError } = await supabase
       .from('requests')
       .update({
         triage_summary: analysis.triage_summary,
@@ -98,7 +102,7 @@ const triageRequest = async (req, res) => {
 
 const updateRequestTriage = async (requestId, triageData) => {
   try {
-    const {error: updateError} = await supabase
+    const { error: updateError } = await supabase
       .from('requests')
       .update({
         triage_summary: triageData.triage_summary,

@@ -3,6 +3,9 @@
 ## Overview
 This document outlines the strategy for implementing automated End-to-End (E2E) testing with Playwright to replace manual testing and ensure continuous quality.
 
+## STATUS:  incomplete
+Only began implementing POM model for E2E tests, but only began the process.  was taking a lot of time to implement and didn't have the time to fully finish automation of all E2e tests.
+
 ## 🎯 **Testing Architecture: Page Object Model (POM)**
 
 ### **Exclusive Page Object Model Approach**

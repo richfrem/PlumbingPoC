@@ -42,3 +42,17 @@ repos:
         pass_filenames: false
         args:
           - .githooks/pre-commit
+
+      - id: lint-staged
+        name: Run ESLint on staged files
+        entry: npx lint-staged
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: unit-tests
+        name: Run unit tests
+        entry: npm run test:unit
+        language: system
+        pass_filenames: false
+        always_run: true
