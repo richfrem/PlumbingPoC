@@ -21,7 +21,7 @@ try {
     let loaded = false;
     for (const p of candidatePaths) {
       try {
-        dotenv.config({ path: p });
+        dotenv.config({ path: p, override: false });
         if (process.env.SUPABASE_URL || process.env.SUPABASE_SERVICE_ROLE_KEY) {
           loaded = true;
           break;
@@ -33,7 +33,7 @@ try {
 
     if (!loaded) {
       try {
-        dotenv.config();
+        dotenv.config({ override: false });
       } catch (e) {
 
         console.warn('Could not load .env using default dotenv behaviour');

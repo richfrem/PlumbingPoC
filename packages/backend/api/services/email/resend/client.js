@@ -5,7 +5,8 @@ import { database as supabase } from '../../../config/supabase/index.js';
 import logger from '../../../utils/logger.js';
 
 // Load environment variables correctly.
-const resend = new Resend(process.env.RESEND_API_KEY);
+// Only initialize Resend if API key is present (prevents crashes in local dev)
+const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 // This should be the URL of your FRONTEND application.
 const BASE_URL = process.env.FRONTEND_URL || 'http://localhost:5173';
 const RESEND_ENABLED = process.env.RESEND_ENABLED === 'true';
@@ -24,6 +25,11 @@ const sendEmail = async ({ to, subject, html, text, requestId = null }) => {
   if (!RESEND_ENABLED) {
     logger.info('[LOG] ❌ EMAIL DISABLED: Resend is disabled. Email not sent.');
     return { success: false, message: 'Email sending is disabled' };
+  }
+
+  if (!resend) {
+    logger.warn('[LOG] ⚠️ EMAIL SKIPPED: Resend API key not configured. Email not sent.');
+    return { success: false, message: 'Resend API key not configured' };
   }
 
   try {

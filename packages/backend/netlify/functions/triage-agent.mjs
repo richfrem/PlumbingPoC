@@ -8,7 +8,7 @@ import YAML from 'yaml';
 import OpenAI from 'openai';
 import { logger } from '../../src/lib/logger.js';
 import dotenv from "dotenv";
-dotenv.config();
+dotenv.config({ override: false });
 
 // Environment detection
 const isNetlify = process.env.NETLIFY === 'true' || process.env.AWS_LAMBDA_FUNCTION_NAME;

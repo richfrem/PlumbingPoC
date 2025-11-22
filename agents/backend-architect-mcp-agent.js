@@ -26,7 +26,7 @@ const { editableFileManifest } = require('./projectFileManifest.js'); // <-- IMP
 const { logger } = require('../packages/frontend/src/lib/logger');
 
 
-require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
+require('dotenv').config({ path: path.join(__dirname, '..', '.env'), override: false });
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
@@ -146,7 +146,7 @@ async function reviewBackend() {
  * SCRIPT ENTRY POINT (CLI HANDLER)
  * ======================================================
  */
-const [,, command] = process.argv;
+const [, , command] = process.argv;
 
 if (command === 'review-backend') {
   reviewBackend();

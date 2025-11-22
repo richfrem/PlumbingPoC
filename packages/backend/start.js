@@ -9,7 +9,7 @@ process.on('uncaughtException', err => {
 import app from './api/server.js';
 import dotenv from 'dotenv';
 
-dotenv.config({ path: '../../.env' });
+dotenv.config({ path: '../../.env', override: false });
 
 const PORT = process.env.BACKEND_PORT || 3000;
 
