@@ -1,12 +1,26 @@
-// packages/backend/start.js
+import logger from './api/utils/logger.js';
+
+process.on('uncaughtException', err => {
+  logger.error('UNCAUGHT EXCEPTION! 💥 Shutting down...');
+  logger.error(err);
+  process.exit(1);
+});
+
 import app from './api/server.js';
 import dotenv from 'dotenv';
-import { logger } from './src/lib/logger.js';
 
 dotenv.config({ path: '../../.env' });
 
 const PORT = process.env.BACKEND_PORT || 3000;
 
-app.listen(PORT, () => {
-  logger.log(`LOCAL DEV: API server running on http://localhost:${PORT}`);
+const server = app.listen(PORT, () => {
+  logger.info(`LOCAL DEV: API server running on http://localhost:${PORT}`);
+});
+
+process.on('unhandledRejection', err => {
+  logger.error('UNHANDLED REJECTION! 💥 Shutting down...');
+  logger.error(err);
+  server.close(() => {
+    process.exit(1);
+  });
 });

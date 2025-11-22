@@ -89,10 +89,25 @@ vi.mock("../../../packages/backend/src/lib/logger.js", () => ({
   },
 }));
 
+// Mock Supabase client to avoid "Supabase URL missing" error
+vi.mock("../../../packages/backend/api/config/supabase/database.js", () => ({
+  default: {
+    from: vi.fn().mockReturnThis(),
+    select: vi.fn().mockReturnThis(),
+    insert: vi.fn().mockReturnThis(),
+    update: vi.fn().mockReturnThis(),
+    eq: vi.fn().mockReturnThis(),
+    single: vi.fn().mockResolvedValue({ data: null, error: null }),
+  },
+}));
+
 describe("OpenAI Integration Agents", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.resetModules(); // ensures handlers re-import with fresh mocks
+    vi.stubEnv("OPENAI_API_KEY", "test-key");
+    vi.stubEnv("CHAT_GPT_TRIAGE_MODEL", "gpt-5-nano");
+    vi.stubEnv("CHAT_GPT_QUOTE_AGENT_MODEL", "gpt-5-nano");
   });
 
   // -----------------------

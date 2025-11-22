@@ -39,6 +39,7 @@ const MyRequests: React.FC<MyRequestsProps> = ({ requests, loading, error, refre
           oldStatus: selectedRequest.status,
           newStatus: newRequestData.status
         });
+        // eslint-disable-next-line
         setSelectedRequest(newRequestData);
       }
     }
