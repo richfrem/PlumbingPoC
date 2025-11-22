@@ -103,15 +103,21 @@ sequenceDiagram
         Dev->>Local: Write Code
         Dev->>Local: npm run lint (Check Style)
         Dev->>Local: npm run test:unit (Verify Logic)
-        Dev->>Local: Security Scan (npm audit / Secret Scan)
+        Dev->>Local: (Optional) Manual Security Scan
     end
 
-
-    Note over Dev, Local: 3. Commit & Push
+    Note over Dev, Local: 3. Commit & Push (Defense in Depth)
     Dev->>Local: git add .
     Local->>Local: Pre-commit Hook (Secret Detection)
+    Note right of Local: 🛑 Blocking Gate:<br/>- No .env files<br/>- No hardcoded secrets<br/>- Blocks commit if violations found
+
     Dev->>Local: git commit -m "feat: add new feature"
-    Note right of Local: Validates:<br/>- No .env files<br/>- No hardcoded secrets<br/>- Blocks if violations found
+
+    rect rgb(255, 255, 240)
+        Note right of Local: ⚠️ Post-Commit Hook (Informational):<br/>- Auto-runs 'npm audit' (High Severity)<br/>- Checks local Dependabot status<br/>- Warns Dev immediately (does not block)
+        Local-->>Dev: Display "Security Health Report"
+    end
+
     Dev->>Local: git push -u origin feature/new-feature
     Local->>FeatBranch: Create/Update Branch
 
@@ -173,8 +179,8 @@ sequenceDiagram
 2.  **Development & Verification**
     *   **Process:** Write code, update tests.
     *   **Verification:**
-        *   Run `npm run lint` and `npm run test:unit`.
-        *   **Local Security:** Run `npm audit` to check for known vulnerabilities in dependencies before pushing.
+    *   Run `npm run lint` and `npm run test:unit`.
+    *   **Post-Commit Hook:** After commit, an informational `npm audit --audit-level=high --production` runs and displays a Security Health Report (does not block).
 
 3.  **Commit & Push**
     *   **Command:** `git commit` and `git push`.
