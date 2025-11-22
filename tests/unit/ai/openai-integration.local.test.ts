@@ -106,6 +106,8 @@ describe("OpenAI Integration Agents", () => {
     vi.clearAllMocks();
     vi.resetModules(); // ensures handlers re-import with fresh mocks
     vi.stubEnv("OPENAI_API_KEY", "test-key");
+    vi.stubEnv("CHAT_GPT_TRIAGE_MODEL", "gpt-5-nano");
+    vi.stubEnv("CHAT_GPT_QUOTE_AGENT_MODEL", "gpt-5-nano");
   });
 
   // -----------------------
