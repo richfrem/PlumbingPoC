@@ -19,20 +19,20 @@ Create a checklist to walk through the manual steps required to fully configure 
 - Documentation is updated with any additional notes.
 
 ## Checklist
-- [ ] **Enable GitHub Actions**
+- [x] **Enable GitHub Actions**
   - Verify Settings → Actions → General allows all actions.
-- [ ] **Verify CI workflow** (`.github/workflows/ci.yml`) is detected in the Actions tab.
-- [ ] **Verify CodeQL workflow** (`.github/workflows/codeql.yml`) is detected.
-- [ ] **Enable Secret Scanning** (Settings → Code security and analysis → Secret scanning).
+- [x] **Verify CI workflow** (`.github/workflows/ci.yml`) is detected in the Actions tab.
+- [x] **Verify CodeQL workflow** (`.github/workflows/codeql.yml`) is detected.
+- [x] **Enable Secret Scanning** (Settings → Code security and analysis → Secret scanning).
   - *Note: If option is missing, it requires a public repo or GHAS license. Rely on local pre-commit hooks.*
-- [ ] **Enable Push protection** (optional but recommended).
+- [x] **Enable Push protection** (optional but recommended).
 - [x] **Confirm Dependabot** is active (Security → Dependabot).
   - [x] Dependabot alerts enabled
   - [x] Dependabot security updates enabled
   - [x] Grouped security updates enabled
-- [ ] **Run manual test steps** from `GITHUB_REPO_SETUP.md` (push config, test secret scanning, etc.).
-- [ ] **Configure branch protection** for `dev` (require status checks, PR reviews).
-- [ ] **Document any issues** and update `docs/ci-cd/README.md` if needed.
+- [x] **Run manual test steps** from `GITHUB_REPO_SETUP.md` (push config, test secret scanning, etc.).
+- [x] **Configure branch protection** for `dev` (require status checks, PR reviews).
+- [x] **Document any issues** and update `docs/ci-cd/README.md` if needed.
 
 ## Notes
 - Use the commands and screenshots from `GITHUB_REPO_SETUP.md` as a guide.
