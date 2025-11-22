@@ -364,6 +364,19 @@ export async function handler(event, context) {
     };
   }
 
+  // Security Check: Verify Shared Secret
+  const secret = process.env.NETLIFY_FUNCTION_SECRET;
+  const providedSecret = event.headers['x-function-secret'] || event.headers['X-Function-Secret'];
+
+  if (secret && providedSecret !== secret) {
+    logger.warn('[TriageAgent] Unauthorized access attempt. Invalid secret.');
+    return {
+      statusCode: 401,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ error: 'Unauthorized' })
+    };
+  }
+
   try {
     const requestData = JSON.parse(event.body);
     logger.log('[TriageAgent] Received triage request for:', requestData.id);
