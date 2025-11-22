@@ -108,6 +108,7 @@ describe("OpenAI Integration Agents", () => {
     vi.stubEnv("OPENAI_API_KEY", "test-key");
     vi.stubEnv("CHAT_GPT_TRIAGE_MODEL", "gpt-5-nano");
     vi.stubEnv("CHAT_GPT_QUOTE_AGENT_MODEL", "gpt-5-nano");
+    vi.stubEnv("NETLIFY_FUNCTION_SECRET", "test-secret");
   });
 
   // -----------------------
@@ -269,7 +270,7 @@ describe("OpenAI Integration Agents", () => {
         "../../../packages/backend/netlify/functions/triage-agent.mjs"
       );
 
-      const event = { httpMethod: 'POST', body: JSON.stringify({ id: "req-321" }) };
+      const event = { httpMethod: 'POST', headers: { 'x-function-secret': 'test-secret' }, body: JSON.stringify({ id: "req-321" }) };
       const result = await triageAgentHandler(event, {});
       const body = JSON.parse(result.body);
 
@@ -304,7 +305,7 @@ describe("OpenAI Integration Agents", () => {
         "../../../packages/backend/netlify/functions/triage-agent.mjs"
       );
 
-      const event = { httpMethod: "POST", body: JSON.stringify({ id: "req-654" }) };
+      const event = { httpMethod: "POST", headers: { 'x-function-secret': 'test-secret' }, body: JSON.stringify({ id: "req-654" }) };
       const result = await triageAgentHandler(event, {});
       expect(result.statusCode).toBe(500);
       const body = JSON.parse(result.body);
@@ -327,7 +328,7 @@ describe("OpenAI Integration Agents", () => {
         "../../../packages/backend/netlify/functions/triage-agent.mjs"
       );
 
-      const event = { httpMethod: "POST", body: JSON.stringify({ id: "req-bad" }) };
+      const event = { httpMethod: "POST", headers: { 'x-function-secret': 'test-secret' }, body: JSON.stringify({ id: "req-bad" }) };
 
       // Agent throws error on malformed JSON, handler returns 500
       const result = await triageAgentHandler(event, {});
@@ -345,7 +346,7 @@ describe("OpenAI Integration Agents", () => {
         "../../../packages/backend/netlify/functions/triage-agent.mjs"
       );
 
-      const event = { httpMethod: "POST", body: JSON.stringify({ id: "req-fail" }) };
+      const event = { httpMethod: "POST", headers: { 'x-function-secret': 'test-secret' }, body: JSON.stringify({ id: "req-fail" }) };
 
       const result = await triageAgentHandler(event, {});
       expect(result.statusCode).toBe(500);
@@ -374,7 +375,7 @@ describe("OpenAI Integration Agents", () => {
         "../../../packages/backend/netlify/functions/triage-agent.mjs"
       );
 
-      const event = { httpMethod: "POST", body: JSON.stringify({ id: "req-missing" }) };
+      const event = { httpMethod: "POST", headers: { 'x-function-secret': 'test-secret' }, body: JSON.stringify({ id: "req-missing" }) };
       const result = await triageAgentHandler(event, {});
       expect(result.statusCode).toBe(200);
       const body = JSON.parse(result.body);
@@ -439,7 +440,7 @@ describe("OpenAI Integration Agents", () => {
 
       const eventQuote = { httpMethod: "POST", body: JSON.stringify({ context: { sessionId: "req-log" }, messages: [] }) };
       await quoteAgentHandler(eventQuote, {});
-      const eventTriage = { httpMethod: "POST", body: JSON.stringify({ id: "req-log" }) };
+      const eventTriage = { httpMethod: "POST", headers: { 'x-function-secret': 'test-secret' }, body: JSON.stringify({ id: "req-log" }) };
       await triageAgentHandler(eventTriage, {});
 
       expect(logger.log).toHaveBeenCalledWith("[DEBUG] OpenAI raw response:", expect.any(String));
@@ -465,7 +466,7 @@ describe("OpenAI Integration Agents", () => {
       const bodyQuote = JSON.parse(resultQuote.body);
       expect(bodyQuote.messages).toBeDefined();
 
-      const eventTriage = { httpMethod: "POST", body: JSON.stringify({ id: "req-empty" }) };
+      const eventTriage = { httpMethod: "POST", headers: { 'x-function-secret': 'test-secret' }, body: JSON.stringify({ id: "req-empty" }) };
       const resultTriage = await triageAgentHandler(eventTriage, {});
       expect(resultTriage.statusCode).toBe(500);
       const bodyTriage = JSON.parse(resultTriage.body);
