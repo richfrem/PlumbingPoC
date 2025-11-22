@@ -6,7 +6,7 @@ import cors from 'cors';
 // Netlify provides process.env, so this call is effectively ignored in production.
 // Locally, it loads the .env file as needed.
 import dotenv from 'dotenv';
-dotenv.config({ path: '../../.env' });
+dotenv.config({ path: '../../.env', override: false });
 import logger from './utils/logger.js';
 import AppError from './utils/appError.js';
 import globalErrorHandler from './middleware/errorMiddleware.js';
@@ -37,9 +37,10 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'API is healthy' });
 });
 
-app.all('*', (req, res, next) => {
-  next(new AppError(`Can't find ${req.originalUrl} on this server!`, 404));
-});
+// Catch-all 404 route disabled due to path-to-regexp v8+ compatibility issues
+// app.all('/:path*', (req, res, next) => {
+//   next(new AppError(`Can't find ${req.originalUrl} on this server!`, 404));
+// });
 
 app.use(globalErrorHandler);
 

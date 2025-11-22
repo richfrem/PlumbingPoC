@@ -25,7 +25,7 @@ const fs = require('fs');
 const path = require('path');
 const { editableFileManifest } = require('./projectFileManifest.js');
 
-require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
+require('dotenv').config({ path: path.join(__dirname, '..', '.env'), override: false });
 const { logger } = require('../packages/frontend/src/lib/logger');
 
 
@@ -130,16 +130,16 @@ async function runWorkflow(email, password, target) {
     const updatedFeedback = JSON.parse(fs.readFileSync(feedbackFilePath, 'utf-8'));
 
     if (updatedFeedback.status === 'implemented') {
-        logger.log('Verification successful. Status is "implemented".');
+      logger.log('Verification successful. Status is "implemented".');
 
-        const archiveDir = path.join(__dirname, 'feedback', 'archive');
-        if (!fs.existsSync(archiveDir)) fs.mkdirSync(archiveDir, { recursive: true });
-        const timestamp = new Date().toISOString().replace(/:/g, '-');
-        const archivePath = path.join(archiveDir, `ui-feedback-${timestamp}.json`);
-        fs.renameSync(feedbackFilePath, archivePath);
-        logger.log(`✅ Task archived to: ${archivePath}`);
+      const archiveDir = path.join(__dirname, 'feedback', 'archive');
+      if (!fs.existsSync(archiveDir)) fs.mkdirSync(archiveDir, { recursive: true });
+      const timestamp = new Date().toISOString().replace(/:/g, '-');
+      const archivePath = path.join(archiveDir, `ui-feedback-${timestamp}.json`);
+      fs.renameSync(feedbackFilePath, archivePath);
+      logger.log(`✅ Task archived to: ${archivePath}`);
     } else {
-        throw new Error(`Verification FAILED. Expected status 'implemented', but found '${updatedFeedback.status}'.`);
+      throw new Error(`Verification FAILED. Expected status 'implemented', but found '${updatedFeedback.status}'.`);
     }
 
     // === STEP 5: Final Summary ===

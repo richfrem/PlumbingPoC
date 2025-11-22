@@ -69,7 +69,7 @@ router.post('/submit', authenticate, validate(submitQuoteSchema), submitQuoteReq
 
 // --- SMS Test Route (moved to root level) ---
 router.post('/attachments', authenticate, upload.array('attachment', 10), uploadAttachment);
-router.get('/storage-object/*', authenticate, validate(getObjectSchema), getStorageObject);
+router.get('/storage-object/:path', authenticate, validate(getObjectSchema), getStorageObject);
 
 // --- Client Portal & Admin Routes ---
 router.get('/', authenticate, getAllRequests); // Get all requests for admin table

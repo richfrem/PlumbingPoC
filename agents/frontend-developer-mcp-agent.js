@@ -22,7 +22,7 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 
-require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
+require('dotenv').config({ path: path.join(__dirname, '..', '.env'), override: false });
 const { logger } = require('../packages/frontend/src/lib/logger');
 
 
@@ -138,7 +138,7 @@ async function loginLogoutTest(email, password) {
     } else {
       logger.log('Login test: FAILED');
     }
-  } catch(error) {
+  } catch (error) {
     console.error('An error occurred during the login/logout test:', error);
   } finally {
     if (page) await page.close();
@@ -152,7 +152,7 @@ async function loginLogoutTest(email, password) {
  * SCRIPT ENTRY POINT (CLI HANDLER)
  * ======================================================
  */
-const [,, command, ...args] = process.argv;
+const [, , command, ...args] = process.argv;
 
 (async () => {
   if (command === 'login-logout-test') {

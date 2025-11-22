@@ -30,7 +30,7 @@ const fs = require('fs');
 const path = require('path');
 const { editableFileManifest } = require('./projectFileManifest.js');
 
-require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
+require('dotenv').config({ path: path.join(__dirname, '..', '.env'), override: false });
 
 const { logger } = require('../packages/frontend/src/lib/logger');
 
@@ -48,7 +48,7 @@ async function generateFeedback(screenshotPath) {
   try {
     const model = genAI.getGenerativeModel({ model: "gemini-2.5-pro" });
     const personaContent = fs.readFileSync(path.join(__dirname, 'ui-designer-mcp.md'), 'utf8');
-    const imageParts = [ fileToGenerativePart(screenshotPath, "image/png") ];
+    const imageParts = [fileToGenerativePart(screenshotPath, "image/png")];
 
     const prompt = `
       ${personaContent}
