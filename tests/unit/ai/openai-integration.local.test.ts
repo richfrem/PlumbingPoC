@@ -105,6 +105,7 @@ describe("OpenAI Integration Agents", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.resetModules(); // ensures handlers re-import with fresh mocks
+    vi.stubEnv("OPENAI_API_KEY", "test-key");
   });
 
   // -----------------------
