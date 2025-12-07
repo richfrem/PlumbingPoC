@@ -17,7 +17,7 @@
     "test:coverage": "vitest run --coverage",
     "lint": "eslint . --ext .js,.jsx,.ts,.tsx --report-unused-disable-directives",
     "test:unit": "vitest run",
-    "prepare": "husky"
+    "prepare": "husky install || true"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [
