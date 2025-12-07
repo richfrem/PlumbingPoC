@@ -44,6 +44,7 @@ docs/Tasks/
 TASKS/
 TASKS
 PROMPTS/
+supabase/.temp/
 
 code_snapshot.txt
 playwright-report/

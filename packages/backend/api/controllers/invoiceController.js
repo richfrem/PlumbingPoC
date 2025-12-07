@@ -42,7 +42,7 @@ export async function createInvoice(req, res) {
         subtotal: subtotal,
         tax_amount: tax_amount,
         total: total,
-        due_date: due_date,
+        due_date: due_date || null,
         notes: notes,
         status: 'sent', // Invoices start as 'sent' (not draft)
         payment_method: payment_method || null
@@ -52,7 +52,7 @@ export async function createInvoice(req, res) {
 
     if (invoiceError) {
       console.error('❌ Error creating invoice:', invoiceError);
-      return res.status(500).json({ error: 'Failed to create invoice' });
+      return res.status(500).json({ error: 'Failed to create invoice', details: invoiceError.message });
     }
 
     // Update request with invoice_id and change status to 'invoiced'
@@ -68,7 +68,7 @@ export async function createInvoice(req, res) {
       console.error('❌ Error updating request with invoice_id:', updateError);
       // Rollback: delete the invoice
       await supabase.from('invoices').delete().eq('id', invoice.id);
-      return res.status(500).json({ error: 'Failed to link invoice to request' });
+      return res.status(500).json({ error: 'Failed to link invoice to request', details: updateError.message });
     }
 
     logger.info('✅ Invoice created successfully:', invoice.id);
@@ -76,7 +76,7 @@ export async function createInvoice(req, res) {
 
   } catch (error) {
     console.error('❌ Error in createInvoice:', error);
-    res.status(500).json({ error: 'Internal server error' });
+    res.status(500).json({ error: 'Internal server error', details: error.message });
   }
 }
 
@@ -168,7 +168,7 @@ export async function updateInvoice(req, res) {
         subtotal: subtotal,
         tax_amount: tax_amount,
         total: total,
-        due_date: due_date,
+        due_date: due_date || null,
         notes: notes,
         payment_method: payment_method || null,
         updated_at: new Date().toISOString()
@@ -187,7 +187,7 @@ export async function updateInvoice(req, res) {
 
   } catch (error) {
     console.error('❌ Error in updateInvoice:', error);
-    res.status(500).json({ error: 'Internal server error' });
+    res.status(500).json({ error: 'Internal server error', details: error.message });
   }
 }
 
