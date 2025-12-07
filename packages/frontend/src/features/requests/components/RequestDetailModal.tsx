@@ -28,9 +28,10 @@ interface RequestDetailModalProps {
   onClose: () => void;
   request: QuoteRequest | null;
   onUpdateRequest: () => void;
+  closeHref?: string;
 }
 
-const RequestDetailModal: React.FC<RequestDetailModalProps> = ({ isOpen, onClose, request: initialRequest, onUpdateRequest }) => {
+const RequestDetailModal: React.FC<RequestDetailModalProps> = ({ isOpen, onClose, request: initialRequest, onUpdateRequest, closeHref }) => {
   const { profile } = useAuth();
 
   const requestId = initialRequest?.id;
@@ -314,6 +315,7 @@ const RequestDetailModal: React.FC<RequestDetailModalProps> = ({ isOpen, onClose
           onClose={onClose}
           actions={headerActions}
           statusColor={statusColors[request.status as keyof typeof statusColors] || statusColors.default}
+          closeHref={closeHref}
         />
 
         <Box sx={{ flexGrow: 1, overflowY: 'auto', p: { xs: 2, md: 3 } }}>
