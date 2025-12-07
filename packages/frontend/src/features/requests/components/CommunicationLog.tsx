@@ -1,6 +1,6 @@
 // packages/frontend/src/features/requests/components/CommunicationLog.tsx
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import apiClient from '../../../lib/apiClient';
 import { Box, Typography, Paper, TextField, Button } from '@mui/material';
 import { MessageSquare } from 'lucide-react';
@@ -19,11 +19,11 @@ const CommunicationLog: React.FC<CommunicationLogProps> = ({ requestId, onNoteAd
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Use standardized real-time system to get request data including notes
-  const { data: requestArray, loading, error, refetch } = useRequestById(requestId, {
+  const { data: requestArray, loading, error } = useRequestById(requestId, {
     enabled: !!requestId // Only fetch when we have a requestId
   });
   const request = requestArray?.[0]; // Extract single request from array
-  const notes = request?.request_notes || [];
+  const notes = useMemo(() => request?.request_notes || [], [request?.request_notes]);
 
   logger.log('🔍 CommunicationLog render:', {
     notesLength: notes?.length,
@@ -43,7 +43,7 @@ const CommunicationLog: React.FC<CommunicationLogProps> = ({ requestId, onNoteAd
       latestNote: notes?.[notes.length - 1]?.note?.substring(0, 50) + '...',
       timestamp: new Date().toISOString()
     });
-  }, [notes?.length]);
+  }, [notes]);
 
   const handleAddNote = async () => {
     if (!newNote.trim() || !requestId) return;
@@ -122,7 +122,7 @@ const CommunicationLog: React.FC<CommunicationLogProps> = ({ requestId, onNoteAd
             multiline
             maxRows={3}
             size="small"
-            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleAddNote(); }}}
+            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleAddNote(); } }}
           />
           <Button variant="contained" onClick={handleAddNote} disabled={isSubmitting || !newNote.trim()}>
             {isSubmitting ? '...' : 'Send'}

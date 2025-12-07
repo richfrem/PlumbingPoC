@@ -1,7 +1,7 @@
 // packages/frontend/src/features/requests/components/QuoteFormModal.tsx
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Box, Typography, Paper, TextField, Button, Divider, InputAdornment, Chip, Grid, CircularProgress } from '@mui/material';
+import { Box, Typography, Paper, TextField, Button, InputAdornment, Chip, Grid, CircularProgress } from '@mui/material';
 import { useAuth } from '../../auth/AuthContext';
 import apiClient from '../../../lib/apiClient';
 import { getQuoteStatusChipColor } from '../../../lib/statusColors';
@@ -17,6 +17,7 @@ import AttachmentSection from './AttachmentSection';
 interface QuoteFormModalProps {
   isOpen: boolean;
   onClose: (updated?: boolean) => void;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   quote?: any;
   mode: 'create' | 'update' | 'change_order' | 'view';
   request: QuoteRequest;
@@ -68,6 +69,7 @@ const QuoteFormModal: React.FC<QuoteFormModalProps> = ({ isOpen, onClose, quote,
       setNewAttachments([]);
 
       if (quote) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         let detailsObj: any = {};
         try {
           detailsObj = typeof quote.details === 'string' ? JSON.parse(quote.details) : (quote.details || {});
@@ -261,14 +263,14 @@ const QuoteFormModal: React.FC<QuoteFormModalProps> = ({ isOpen, onClose, quote,
               <Typography variant="subtitle1" sx={{ fontWeight: 'bold', mb: 1 }}>Itemized Labor</Typography>
               {laborItems.map((item, idx) => (
                 <Grid container spacing={1} key={`labor-${idx}`} sx={{ mb: 1 }}>
-                  <Grid item xs={8}>
+                  <Grid size={{ xs: 8 }}>
                     {idx === 0 ? (
                       <TextField inputRef={firstFieldRef} label="Description" value={item.description} onChange={e => { const newItems = [...laborItems]; newItems[idx].description = e.target.value; setLaborItems(newItems); }} fullWidth disabled={!editable} size="small" />
                     ) : (
                       <TextField label="Description" value={item.description} onChange={e => { const newItems = [...laborItems]; newItems[idx].description = e.target.value; setLaborItems(newItems); }} fullWidth disabled={!editable} size="small" />
                     )}
                   </Grid>
-                  <Grid item xs={4}><TextField label="Price" value={item.price} onChange={e => { const newItems = [...laborItems]; newItems[idx].price = e.target.value; setLaborItems(newItems); }} fullWidth disabled={!editable} size="small" type="number" InputProps={{ startAdornment: <InputAdornment position="start">$</InputAdornment> }} /></Grid>
+                  <Grid size={{ xs: 4 }}><TextField label="Price" value={item.price} onChange={e => { const newItems = [...laborItems]; newItems[idx].price = e.target.value; setLaborItems(newItems); }} fullWidth disabled={!editable} size="small" type="number" InputProps={{ startAdornment: <InputAdornment position="start">$</InputAdornment> }} /></Grid>
                 </Grid>
               ))}
               {editable && <Button onClick={() => setLaborItems([...laborItems, { description: '', price: '' }])} sx={{ mb: 2, mt: 1 }}>Add Labor Item</Button>}
@@ -278,8 +280,8 @@ const QuoteFormModal: React.FC<QuoteFormModalProps> = ({ isOpen, onClose, quote,
               <Typography variant="subtitle1" sx={{ fontWeight: 'bold', mb: 1 }}>Itemized Materials</Typography>
               {materialItems.map((item, idx) => (
                 <Grid container spacing={1} key={`material-${idx}`} sx={{ mb: 1 }}>
-                  <Grid item xs={8}><TextField label="Description" value={item.description} onChange={e => { const newItems = [...materialItems]; newItems[idx].description = e.target.value; setMaterialItems(newItems); }} fullWidth disabled={!editable} size="small" /></Grid>
-                  <Grid item xs={4}><TextField label="Price" value={item.price} onChange={e => { const newItems = [...materialItems]; newItems[idx].price = e.target.value; setMaterialItems(newItems); }} fullWidth disabled={!editable} size="small" type="number" InputProps={{ startAdornment: <InputAdornment position="start">$</InputAdornment> }} /></Grid>
+                  <Grid size={{ xs: 8 }}><TextField label="Description" value={item.description} onChange={e => { const newItems = [...materialItems]; newItems[idx].description = e.target.value; setMaterialItems(newItems); }} fullWidth disabled={!editable} size="small" /></Grid>
+                  <Grid size={{ xs: 4 }}><TextField label="Price" value={item.price} onChange={e => { const newItems = [...materialItems]; newItems[idx].price = e.target.value; setMaterialItems(newItems); }} fullWidth disabled={!editable} size="small" type="number" InputProps={{ startAdornment: <InputAdornment position="start">$</InputAdornment> }} /></Grid>
                 </Grid>
               ))}
               {editable && <Button onClick={() => setMaterialItems([...materialItems, { description: '', price: '' }])} sx={{ mb: 2, mt: 1 }}>Add Material Item</Button>}

@@ -47,13 +47,13 @@ const RequestView: React.FC<RequestViewProps> = ({ requestId }) => {
           title={`Job Docket: ${request.problem_category ? request.problem_category.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'Request'}`}
           subtitle={`ID: ${request.id}`}
           onClose={() => { window.history.back(); }}
-          actions={<RequestActions request={request} isAdmin={isAdmin} currentStatus={request.status} isUpdating={false} onStatusChange={() => {}} />}
+          actions={<RequestActions request={request} isAdmin={isAdmin} currentStatus={request.status} isUpdating={false} onStatusChange={() => { }} />}
           statusColor={undefined}
         />
 
         <Box sx={{ p: { xs: 2, md: 3 } }}>
           <Grid container spacing={2}>
-            <Grid item xs={12} md={6}>
+            <Grid size={{ xs: 12, md: 6 }}>
               <CustomerInfoSection
                 mode="view"
                 initialAddress={request.service_address}
@@ -63,10 +63,10 @@ const RequestView: React.FC<RequestViewProps> = ({ requestId }) => {
                 canEdit={isAdmin}
               />
             </Grid>
-            <Grid item xs={12} md={6}>
+            <Grid size={{ xs: 12, md: 6 }}>
               <RequestProblemDetails request={request} />
             </Grid>
-            <Grid item xs={12}>
+            <Grid size={{ xs: 12 }}>
               <QuoteList
                 request={request}
                 isReadOnly={!isAdmin}

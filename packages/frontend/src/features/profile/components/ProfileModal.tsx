@@ -3,10 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import apiClient from '../../../lib/apiClient';
 import { useAuth } from '../../auth/AuthContext';
-import { Box, Typography, Paper, TextField, Button, Select, MenuItem, InputLabel, FormControl, CircularProgress, IconButton } from '@mui/material';
-import { X as XIcon, User, MapPin } from 'lucide-react';
-import ModalHeader from '../../requests/components/ModalHeader';
-import ModalFooter from '../../requests/components/ModalFooter';
+
 import { logger } from '../../../lib/logger';
 
 interface ProfileModalProps {
@@ -20,32 +17,9 @@ const provinces = [
 ];
 
 const ProfileModal: React.FC<ProfileModalProps> = ({ isClosable = false, onClose, onComplete }) => {
-  const showDebugPanel = (import.meta.env.VITE_DEBUG_PANEL === 'true');
 
-  const DebugOverlay = () => (
-    <div style={{
-      background: '#222',
-      color: '#fff',
-      padding: '10px 14px',
-      borderRadius: '8px',
-      fontSize: '12px',
-      fontFamily: 'monospace',
-      boxShadow: '0 2px 12px rgba(0,0,0,0.18)',
-      opacity: 0.97,
-      maxWidth: 420,
-      margin: '18px auto 0 auto',
-      display: 'block'
-    }}>
-      <div style={{ fontWeight: 600, marginBottom: 4, fontSize: '13px' }}>ProfileModal Debug</div>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px 16px' }}>
-        <div>User ID:</div><div>{user?.id || 'none'}</div>
-        <div>Email:</div><div>{email}</div>
-        <div>Loading:</div><div>{String(loading)}</div>
-        <div>SaveError:</div><div>{saveError || 'none'}</div>
-        <div>SaveSuccess:</div><div>{String(saveSuccess)}</div>
-      </div>
-    </div>
-  );
+
+
 
   const { user, profile: contextProfile } = useAuth();
   const [email, setEmail] = useState(user?.email || '');
@@ -79,7 +53,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isClosable = false, onClose
     if (geocodingStatus === 'success' || geocodingStatus === 'error') {
       setGeocodingStatus('idle');
     }
-  }, [address, city, province, postalCode]);
+  }, [address, city, province, postalCode, geocodingStatus]);
 
   const geocodeAddress = async () => {
     if (!address.trim() || !city.trim() || !province.trim() || !postalCode.trim()) {
@@ -121,9 +95,11 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isClosable = false, onClose
       }
 
       // Use Google Maps Geocoding service
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const geocoder = new (window as any).google.maps.Geocoder();
 
-      return new Promise<{lat: number, lng: number, formattedAddress: string} | null>((resolve) => {
+      return new Promise<{ lat: number, lng: number, formattedAddress: string } | null>((resolve) => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         geocoder.geocode({ address: fullAddress }, (results: any, status: any) => {
           logger.log('Profile geocoding response:', {
             status,
@@ -131,6 +107,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isClosable = false, onClose
             firstResult: results?.[0]?.formatted_address
           });
 
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           if (status === (window as any).google.maps.GeocoderStatus.OK && results && results[0]) {
             const location = results[0].geometry.location;
             const lat = location.lat();
@@ -245,7 +222,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isClosable = false, onClose
       setLoading(false);
       return;
     }
-    if (!/^[a-zA-Z\s\-'\.]+$/.test(city.trim())) {
+    if (!/^[a-zA-Z\s\-'.]+$/.test(city.trim())) {
       setSaveError('City name can only contain letters, spaces, hyphens, apostrophes, and periods');
       setLoading(false);
       return;
@@ -346,6 +323,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isClosable = false, onClose
         }
       }, 1200);
 
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       setSaveError(err.response?.data?.error || 'Failed to save profile. Please try again.');
       setGeocodingStatus('idle'); // Reset on error

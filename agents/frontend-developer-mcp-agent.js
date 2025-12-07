@@ -17,7 +17,7 @@
  */
 const { chromium } = require('playwright');
 const { signInEmailPassword, signOut } = require('./browserAuth');
-const { GoogleGenerativeAI } = require('@google/generative-ai');
+// GoogleGenerativeAI import removed
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
@@ -28,7 +28,7 @@ const { logger } = require('../packages/frontend/src/lib/logger');
 
 
 const FRONTEND_BASE_URL = process.env.VITE_FRONTEND_BASE_URL || 'http://localhost:5173';
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+// genAI removed
 
 /**
  * ======================================================
@@ -50,7 +50,7 @@ async function implementFeedback(feedbackFilePath) {
     return;
   }
 
-  const { analysis, improvements } = feedback;
+  const { improvements } = feedback;
   if (!improvements || !Array.isArray(improvements)) {
     throw new Error("Feedback file is malformed: 'improvements' key is missing or not an array.");
   }
@@ -91,7 +91,7 @@ async function implementFeedback(feedbackFilePath) {
     try {
       execSync('npm run build', { cwd: projectRoot, stdio: 'inherit' });
       logger.log('✅ Build successful! All changes are valid.');
-    } catch (buildError) {
+    } catch {
       throw new Error('Build verification failed after applying batch changes.');
     }
 
@@ -167,7 +167,7 @@ const [, , command, ...args] = process.argv;
     if (feedbackFileIndex !== -1 && args[feedbackFileIndex + 1]) {
       try {
         await implementFeedback(args[feedbackFileIndex + 1]);
-      } catch (e) {
+      } catch {
         process.exit(1);
       }
     } else {

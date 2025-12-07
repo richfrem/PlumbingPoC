@@ -26,7 +26,7 @@ try {
           loaded = true;
           break;
         }
-      } catch (e) {
+      } catch {
         // ignore and try next
       }
     }
@@ -34,7 +34,7 @@ try {
     if (!loaded) {
       try {
         dotenv.config({ override: false });
-      } catch (e) {
+      } catch {
 
         console.warn('Could not load .env using default dotenv behaviour');
       }

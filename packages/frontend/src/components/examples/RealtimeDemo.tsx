@@ -3,7 +3,6 @@
 import React from 'react';
 import {
   useUserRequests,
-  useAllRequests,
   useAdminDashboard,
   useStatistics
 } from '../../hooks';

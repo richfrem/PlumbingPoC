@@ -9,22 +9,14 @@ import React, {
   useState,
 } from "react";
 import {
-  Alert,
   Box,
   Button,
   CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  IconButton,
   Paper,
-  TextField,
   Typography,
 } from "@mui/material";
 import {
   Send,
-  X as CloseIcon,
   Wrench,
   AlertCircle,
   Home,
@@ -44,6 +36,7 @@ import { logger } from '../../../lib/logger';
 interface QuoteAgentModalProps {
   isOpen: boolean;
   onClose: () => void;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   onSubmissionSuccess: (newRequest: any) => void;
   preselectedService?: string | null;
 }
@@ -78,6 +71,7 @@ type AddressPayload = {
   geocoded_address: string | null;
 };
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const safeParseJson = (input: string): any => {
   try {
     return JSON.parse(input);
@@ -86,17 +80,6 @@ const safeParseJson = (input: string): any => {
   }
 };
 
-const isLocalHost =
-  typeof window !== "undefined" &&
-  window.location.hostname &&
-  (window.location.hostname === "localhost" ||
-    window.location.hostname === "127.0.0.1" ||
-    window.location.hostname === "::1");
-
-// Local dev: Express proxy route, Production: Netlify function
-const AGENT_ENDPOINT = isLocalHost
-  ? "/api/agents/quote/run"
-  : "/.netlify/functions/quote-agent";
 const REVIEW_STAGE = "review_summary";
 
 const sanitizeText = (value: unknown): string => {
@@ -108,7 +91,9 @@ const sanitizeText = (value: unknown): string => {
       .filter(Boolean)
       .join("\n");
   }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   if (typeof value === "object" && "text" in (value as any)) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return sanitizeText((value as any).text);
   }
   return JSON.stringify(value);
@@ -165,6 +150,7 @@ const resolveServiceKey = (summaryService?: SummaryPayload["service"]) => {
 
 const buildServiceAddressPayload = (
   useProfileAddress: boolean,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   profile: any,
   manualAddress: Partial<AddressPayload>
 ): AddressPayload => {
@@ -291,14 +277,14 @@ export const QuoteAgentModal: React.FC<QuoteAgentModalProps> = ({
             userId: user?.id,
             profile: profile
               ? {
-                  name: profile.name,
-                  email: profile.email,
-                  phone: profile.phone,
-                  address: profile.address,
-                  city: profile.city,
-                  province: profile.province,
-                  postal_code: profile.postal_code,
-                }
+                name: profile.name,
+                email: profile.email,
+                phone: profile.phone,
+                address: profile.address,
+                city: profile.city,
+                province: profile.province,
+                postal_code: profile.postal_code,
+              }
               : null,
           },
         });
@@ -336,6 +322,7 @@ export const QuoteAgentModal: React.FC<QuoteAgentModalProps> = ({
     }
   }, [conversation, stage]);
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleAgentResponse = (data: any) => {
     logger.log('[QuoteAgentModal] handleAgentResponse called', { data });
     const returnedMessages = Array.isArray(data?.messages)
@@ -468,8 +455,8 @@ export const QuoteAgentModal: React.FC<QuoteAgentModalProps> = ({
         typeof summary.emergency === "boolean"
           ? summary.emergency
           : typeof summary.emergency === "string"
-          ? summary.emergency.toLowerCase().startsWith("y")
-          : false;
+            ? summary.emergency.toLowerCase().startsWith("y")
+            : false;
 
       const serviceAddressPayload = buildServiceAddressPayload(
         useProfileAddress,
@@ -477,6 +464,7 @@ export const QuoteAgentModal: React.FC<QuoteAgentModalProps> = ({
         addressData
       );
 
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const payload: Record<string, any> = {
         clarifyingAnswers,
         contactInfo: profile,
@@ -529,6 +517,7 @@ export const QuoteAgentModal: React.FC<QuoteAgentModalProps> = ({
 
     logger.log('[QuoteAgentModal] visibleMessages:', messages.length, 'messages');
     messages.forEach((msg, i) => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       logger.log(`  Message ${i}: role=${msg.role}, type=${msg.type}, hasOptions=${!!(msg as any).options}`);
     });
 
@@ -552,8 +541,8 @@ export const QuoteAgentModal: React.FC<QuoteAgentModalProps> = ({
     typeof summary?.emergency === "boolean"
       ? summary.emergency
       : typeof summary?.emergency === "string"
-      ? summary.emergency.toLowerCase().startsWith("y")
-      : false;
+        ? summary.emergency.toLowerCase().startsWith("y")
+        : false;
 
   const profileAddressString = profile
     ? `${profile.address}, ${profile.city}, ${profile.province} ${profile.postal_code}`
@@ -699,16 +688,9 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
     }
   }, [messages, isLoading]);
 
-  const handleOptionClick = (option: string) => {
-    onSendMessage(option);
-  };
 
-  const handleOptionKeyDown = (event: React.KeyboardEvent, option: string) => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      handleOptionClick(option);
-    }
-  };
+
+
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
@@ -727,6 +709,7 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
           logger.log(`[ChatPanel] Processing message ${index}:`, {
             role: message.role,
             type: message.type,
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             hasOptions: !!(message as any).options,
             text: message.text?.substring(0, 50)
           });
@@ -738,7 +721,9 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
               : null;
 
           const rawOptions =
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             (message as any).options ??
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             (message.content && (message.content as any).options) ??
             (parsed?.options && Array.isArray(parsed.options)
               ? parsed.options
@@ -746,29 +731,30 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
 
           const normalizedOptions = Array.isArray(rawOptions)
             ? rawOptions
-                .map((option: any) => {
-                  if (typeof option === "string") {
-                    return {
-                      label: option,
-                      value: option,
-                    };
-                  }
-                  if (option && typeof option === "object") {
-                    const label =
-                      option.label ??
-                      option.value ??
-                      sanitizeText(option);
-                    const value =
-                      option.value ??
-                      option.label ??
-                      sanitizeText(option);
-                    return { label, value };
-                  }
-                  return null;
-                })
-                .filter((option): option is { label: string; value: string } =>
-                  Boolean(option?.value)
-                )
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              .map((option: any) => {
+                if (typeof option === "string") {
+                  return {
+                    label: option,
+                    value: option,
+                  };
+                }
+                if (option && typeof option === "object") {
+                  const label =
+                    option.label ??
+                    option.value ??
+                    sanitizeText(option);
+                  const value =
+                    option.value ??
+                    option.label ??
+                    sanitizeText(option);
+                  return { label, value };
+                }
+                return null;
+              })
+              .filter((option): option is { label: string; value: string } =>
+                Boolean(option?.value)
+              )
             : [];
 
           logger.log('[ChatPanel] Message options:', {
@@ -1043,6 +1029,7 @@ interface SummaryPanelProps {
   attachments: File[];
   onAddAttachments: (files: File[]) => void;
   onRemoveAttachment: (index: number) => void;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   profile: any;
   profileAddress?: string;
   useProfileAddress: boolean;
@@ -1061,7 +1048,6 @@ const SummaryPanel: React.FC<SummaryPanelProps> = ({
   onRemoveAttachment,
   profile,
   profileAddress,
-  useProfileAddress,
   onUseProfileAddressChange,
   onAddressDataChange,
   isSubmitting,
@@ -1186,7 +1172,7 @@ const SummaryPanel: React.FC<SummaryPanelProps> = ({
           attachments={[]}
           pendingFiles={attachments}
           editable
-          onUpdate={() => {}}
+          onUpdate={() => { }}
           onNewFiles={onAddAttachments}
           onRemovePendingFile={onRemoveAttachment}
         />

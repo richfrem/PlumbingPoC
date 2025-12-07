@@ -14,7 +14,7 @@ async function clickSignInButton(page) {
   try {
     await page.waitForSelector('role=button[name="Sign In"]', { timeout: 5000 });
     await page.getByRole('button', { name: /sign in/i }).click();
-  } catch (err) {
+  } catch {
     throw new Error('Could not find or click the Sign In button');
   }
 }
@@ -93,7 +93,7 @@ async function signInEmailPassword(browser, baseUrl, email, password, options = 
     logger.log('✅ Already logged in. Skipping login flow.');
     return { success: true, page };
 
-  } catch (e) {
+  } catch {
     // If the success selector is not found, it means we are not logged in.
     logger.log('Not logged in. Proceeding with sign-in flow...');
     try {
@@ -116,7 +116,7 @@ async function signInEmailPassword(browser, baseUrl, email, password, options = 
       logger.log('Login successful for', email);
       return { success: true, page };
 
-    } catch (loginErr) {
+    } catch {
       logger.log('Login failed for', email);
       await page.screenshot({ path: 'screenshots/login-failure-debug.png' });
       logger.log('Screenshot saved as agents/screenshots/login-failure-debug.png');

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, CheckCircle, Droplets, Wrench, Wind, Thermometer, ShowerHead, Settings } from 'lucide-react';
+import { ArrowRight, Droplets, Wrench, Wind, Thermometer, ShowerHead, Settings } from 'lucide-react';
 import { services as allServices, ServiceDefinition } from '../../../lib/serviceDefinitions';
 
 const iconComponents: { [key: string]: React.ReactElement } = {

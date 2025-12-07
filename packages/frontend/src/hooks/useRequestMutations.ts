@@ -74,6 +74,7 @@ export function useUpdateRequestStatus() {
       }
 
       if (previousRequestDetail) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         queryClient.setQueryData(['request', requestId], (old: any) => {
           if (!old || old.length === 0) return old;
           const first = old[0];
@@ -236,7 +237,7 @@ export function useAcceptQuote() {
 }
 
 export function useCreateQuote() {
-  const queryClient = useQueryClient();
+  // queryClient removed (unused)
 
   return useMutation({
     mutationFn: async ({
@@ -244,6 +245,7 @@ export function useCreateQuote() {
       quote,
     }: {
       requestId: string;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       quote: any;
     }) => {
       const response = await apiClient.post(
@@ -260,7 +262,7 @@ export function useCreateQuote() {
       });
       window.dispatchEvent(event);
     },
-    onError: (error, variables) => {
+    onError: (error) => {
       logger.error('useCreateQuote: Error', error);
       const event = new CustomEvent('show-snackbar', {
         detail: {
@@ -274,7 +276,7 @@ export function useCreateQuote() {
 }
 
 export function useUpdateQuote() {
-  const queryClient = useQueryClient();
+  // queryClient removed (unused)
 
   return useMutation({
     mutationFn: async ({
@@ -284,6 +286,7 @@ export function useUpdateQuote() {
     }: {
       requestId: string;
       quoteId: string;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       quote: any;
     }) => {
       const response = await apiClient.put(
@@ -314,9 +317,10 @@ export function useUpdateQuote() {
 }
 
 export function useSubmitQuoteRequest() {
-  const queryClient = useQueryClient();
+  // queryClient removed (unused)
 
   return useMutation({
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     mutationFn: async (payload: any) => {
       const response = await apiClient.post('/requests/submit', payload);
       return response.data;
@@ -342,7 +346,7 @@ export function useSubmitQuoteRequest() {
 }
 
 export function useTriageRequest() {
-  const queryClient = useQueryClient();
+  // queryClient removed (unused)
 
   return useMutation({
     mutationFn: async ({ requestId }: { requestId: string }) => {
@@ -416,6 +420,7 @@ export function useMarkRequestAsViewed() {
       }
 
       if (previousDetail) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         queryClient.setQueryData(['request', requestId], (old: any) => {
           if (!old || old.length === 0) return old;
           const first = old[0];
@@ -444,9 +449,7 @@ export function useMarkRequestAsViewed() {
         })
       );
     },
-    onSettled: (_data, _err, requestId) => {
-      // NOTE: Removed invalidateQueries - optimistic update + realtime handles it.
-    },
+    // onSettled removed (empty)
     onSuccess: () => {
       // silent success is fine; invalidate already runs
     },
@@ -454,7 +457,7 @@ export function useMarkRequestAsViewed() {
 }
 
 export function useDeleteQuote() {
-  const queryClient = useQueryClient();
+  // queryClient removed (unused)
 
   return useMutation({
     mutationFn: async ({
@@ -491,7 +494,7 @@ export function useDeleteQuote() {
 }
 
 export function useUpdateAddressMutation() {
-  const queryClient = useQueryClient();
+  // queryClient removed (unused)
 
   return useMutation({
     mutationFn: async ({
@@ -499,6 +502,7 @@ export function useUpdateAddressMutation() {
       address,
     }: {
       requestId: string;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       address: any;
     }) => {
       const response = await apiClient.patch(

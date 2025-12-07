@@ -4,7 +4,7 @@ import React from 'react';
 import { Box, Typography, Select, MenuItem, FormControl, InputLabel, Button, Chip } from '@mui/material';
 import { Phone, CheckCircle } from 'lucide-react';
 import { QuoteRequest } from '../types';
-import { getRequestStatusChipColor, getRequestStatusPinColor } from '../../../lib/statusColors';
+import { getRequestStatusChipColor } from '../../../lib/statusColors';
 
 interface RequestActionsProps {
   request: QuoteRequest;

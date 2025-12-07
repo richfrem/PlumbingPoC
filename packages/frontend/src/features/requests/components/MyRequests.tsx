@@ -5,7 +5,7 @@ import { useAuth } from '../../auth/AuthContext';
 import { Box, Typography, CircularProgress, Paper, Chip } from '@mui/material';
 import RequestDetailModal from './RequestDetailModal';
 import { QuoteRequest } from '../types';
-import { getRequestStatusChipColor, getRequestStatusPinColor } from '../../../lib/statusColors';
+
 import statusColors from '../../../lib/statusColors.json';
 import { useRealtimeInvalidation } from '../../../hooks/useSupabaseRealtimeV3';
 import { logger } from '../../../lib/logger';
@@ -43,7 +43,7 @@ const MyRequests: React.FC<MyRequestsProps> = ({ requests, loading, error, refre
         setSelectedRequest(newRequestData);
       }
     }
-  }, [requests, selectedRequest?.id]);
+  }, [requests, selectedRequest]);
 
   const handleOpenModal = (req: QuoteRequest) => {
     setSelectedRequest(req);

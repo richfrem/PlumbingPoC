@@ -96,7 +96,7 @@ try {
     let filesCaptured = 0;
     let itemsSkipped = 0;
 
-    function traverseAndCapture(currentPath) {
+    const traverseAndCapture = (currentPath) => {
         const baseName = path.basename(currentPath);
         const relativePath = path.relative(projectRoot, currentPath).replace(/\\/g, '/');
 

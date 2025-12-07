@@ -14,7 +14,8 @@ interface ModalHeaderProps {
   statusColor?: string;
 }
 
-const ModalHeader: React.FC<ModalHeaderProps> = ({ title, subtitle, onClose, actions, statusColor }) => {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+const ModalHeader: React.FC<ModalHeaderProps> = ({ title, subtitle, onClose: _onClose, actions, statusColor }) => {
   // Use status color if provided, otherwise default to grey
   const bgColor = statusColor || 'grey.800';
 

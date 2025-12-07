@@ -1,8 +1,8 @@
 // packages/frontend/src/features/requests/components/CustomerInfoSection.tsx
 
 import React, { useState, useEffect } from 'react';
-import { Box, Typography, Paper, TextField, Button, Grid, IconButton, Alert } from '@mui/material';
-import { Pencil, Check, X, User } from 'lucide-react';
+import { Box, Typography, Paper, TextField, Button, Grid, IconButton } from '@mui/material';
+import { Pencil, User } from 'lucide-react';
 import { logger } from '../../../lib/logger';
 
 interface AddressData {
@@ -13,34 +13,36 @@ interface AddressData {
 }
 
 interface CustomerInfoSectionProps {
-   mode: 'view' | 'edit' | 'create';
-   initialAddress?: string | AddressData;
-   profileAddress?: string;
-   isAdmin: boolean;
-   onSave?: (addressData: AddressData) => Promise<void>;
-   onCancel?: () => void;
-   onDataChange?: (addressData: Partial<AddressData>) => void;
-   onModeChange?: (useProfileAddress: boolean) => void;
-   isUpdating?: boolean;
-   request?: any; // For showing customer info
-   showCustomerInfo?: boolean; // Whether to show customer name/phone/email
-   canEdit?: boolean; // Whether user can edit (admin OR request owner)
- }
+  mode: 'view' | 'edit' | 'create';
+  initialAddress?: string | AddressData;
+  profileAddress?: string;
+  isAdmin: boolean;
+  onSave?: (addressData: AddressData) => Promise<void>;
+  onCancel?: () => void;
+  onDataChange?: (addressData: Partial<AddressData>) => void;
+  onModeChange?: (useProfileAddress: boolean) => void;
+  isUpdating?: boolean;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  request?: any; // For showing customer info
+  showCustomerInfo?: boolean; // Whether to show customer name/phone/email
+  canEdit?: boolean; // Whether user can edit (admin OR request owner)
+}
 
 const CustomerInfoSection: React.FC<CustomerInfoSectionProps> = ({
-   mode,
-   initialAddress,
-   profileAddress,
-   isAdmin,
-   onSave,
-   onCancel,
-   onDataChange,
-   onModeChange,
-   isUpdating = false,
-   request,
-   showCustomerInfo = false,
-   canEdit = true, // Default to true for backward compatibility
- }) => {
+  mode,
+  initialAddress,
+  profileAddress,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  isAdmin,
+  onSave,
+  onCancel,
+  onDataChange,
+  onModeChange,
+  isUpdating = false,
+  request,
+  showCustomerInfo = false,
+  canEdit = true, // Default to true for backward compatibility
+}) => {
   // State for edit mode
   const [isEditing, setIsEditing] = useState(mode === 'edit');
   const [useProfileAddress, setUseProfileAddress] = useState(true);
@@ -48,7 +50,7 @@ const CustomerInfoSection: React.FC<CustomerInfoSectionProps> = ({
   const [serviceCity, setServiceCity] = useState('');
   const [serviceProvince, setServiceProvince] = useState('BC'); // Default to BC
   const [servicePostalCode, setServicePostalCode] = useState('');
-  const [serviceCoordinates, setServiceCoordinates] = useState<{lat: number, lng: number} | null>(null);
+  const [serviceCoordinates, setServiceCoordinates] = useState<{ lat: number, lng: number } | null>(null);
   const [geocodingStatus, setGeocodingStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
 
   // Initialize state based on mode and initialAddress
@@ -132,10 +134,11 @@ const CustomerInfoSection: React.FC<CustomerInfoSectionProps> = ({
         });
       }
 
-      // Use Google Maps Geocoding service
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const geocoder = new (window as any).google.maps.Geocoder();
-
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       geocoder.geocode({ address: fullAddress }, (results: any, status: any) => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         if (status === (window as any).google.maps.GeocoderStatus.OK && results && results[0]) {
           const location = results[0].geometry.location;
           const coords = { lat: location.lat(), lng: location.lng() };
@@ -257,23 +260,23 @@ const CustomerInfoSection: React.FC<CustomerInfoSectionProps> = ({
             <User size={16} /> Customer Info
           </Typography>
           <Grid container spacing={2} sx={{ mt: 0.5 }}>
-            <Grid item xs={12} sm={6}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <Typography variant="body2" sx={{ fontWeight: 'bold', color: 'text.secondary' }}>Name</Typography>
               <Typography variant="body1">{customerProfile?.name || 'N/A'}</Typography>
             </Grid>
-            <Grid item xs={12} sm={6}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <Typography variant="body2" sx={{ fontWeight: 'bold', color: 'text.secondary' }}>Phone</Typography>
               <Button component="a" href={`tel:${customerProfile?.phone}`} size="small" sx={{ p: 0, justifyContent: 'flex-start' }}>
                 {customerProfile?.phone || 'N/A'}
               </Button>
             </Grid>
-            <Grid item xs={12} sm={6}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <Typography variant="body2" sx={{ fontWeight: 'bold', color: 'text.secondary' }}>Email</Typography>
               <Button component="a" href={`mailto:${customerProfile?.email}`} size="small" sx={{ p: 0, justifyContent: 'flex-start', textTransform: 'none' }}>
                 {customerProfile?.email || 'N/A'}
               </Button>
             </Grid>
-            <Grid item xs={12}>
+            <Grid size={{ xs: 12 }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 1 }}>
                 <Typography variant="body2" sx={{ fontWeight: 'bold', color: 'text.secondary' }}>
                   Service Address
@@ -301,7 +304,7 @@ const CustomerInfoSection: React.FC<CustomerInfoSectionProps> = ({
 
     // Original Grid item rendering (for RequestDetailModal compatibility)
     return (
-      <Grid item xs={12} sm={6}>
+      <Grid size={{ xs: 12, sm: 6 }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Typography variant="body2" sx={{ fontWeight: 'bold', color: 'text.secondary' }}>
             Service Address
@@ -328,7 +331,7 @@ const CustomerInfoSection: React.FC<CustomerInfoSectionProps> = ({
   // Render edit mode (for both 'view' mode when editing and 'edit' mode)
   if ((mode === 'view' && isEditing) || (mode === 'edit' && isEditing)) {
     return (
-      <Grid item xs={12}>
+      <Grid size={{ xs: 12 }}>
         <Typography variant="body2" sx={{ fontWeight: 'bold', color: 'text.secondary', mb: 1 }}>
           Service Address
         </Typography>
