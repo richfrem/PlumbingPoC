@@ -236,7 +236,7 @@ export function useAcceptQuote() {
 }
 
 export function useCreateQuote() {
-  const queryClient = useQueryClient();
+  // queryClient removed (unused)
 
   return useMutation({
     mutationFn: async ({
@@ -274,7 +274,7 @@ export function useCreateQuote() {
 }
 
 export function useUpdateQuote() {
-  const queryClient = useQueryClient();
+  // queryClient removed (unused)
 
   return useMutation({
     mutationFn: async ({
@@ -314,7 +314,7 @@ export function useUpdateQuote() {
 }
 
 export function useSubmitQuoteRequest() {
-  const queryClient = useQueryClient();
+  // queryClient removed (unused)
 
   return useMutation({
     mutationFn: async (payload: any) => {
@@ -342,7 +342,7 @@ export function useSubmitQuoteRequest() {
 }
 
 export function useTriageRequest() {
-  const queryClient = useQueryClient();
+  // queryClient removed (unused)
 
   return useMutation({
     mutationFn: async ({ requestId }: { requestId: string }) => {
@@ -444,9 +444,7 @@ export function useMarkRequestAsViewed() {
         })
       );
     },
-    onSettled: (_data, _err, requestId) => {
-      // NOTE: Removed invalidateQueries - optimistic update + realtime handles it.
-    },
+    // onSettled removed (empty)
     onSuccess: () => {
       // silent success is fine; invalidate already runs
     },
@@ -454,7 +452,7 @@ export function useMarkRequestAsViewed() {
 }
 
 export function useDeleteQuote() {
-  const queryClient = useQueryClient();
+  // queryClient removed (unused)
 
   return useMutation({
     mutationFn: async ({
@@ -491,7 +489,7 @@ export function useDeleteQuote() {
 }
 
 export function useUpdateAddressMutation() {
-  const queryClient = useQueryClient();
+  // queryClient removed (unused)
 
   return useMutation({
     mutationFn: async ({
