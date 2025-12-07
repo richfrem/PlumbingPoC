@@ -119,7 +119,7 @@ const getGptFollowUp = async (req, res, next) => {
     }
 
     // New, more robust prompt
-const prompt = `
+    const prompt = `
   You are an expert plumbing quote agent. Your task is to determine if more information is needed from a customer based on their answers.
 
   Analyze the conversation below for a "${category}" request:
@@ -321,13 +321,13 @@ const uploadAttachment = async (req, res, next) => {
       .single();
 
     if (ownerError) {
-        return res.status(404).json({ error: 'Request not found.' });
+      return res.status(404).json({ error: 'Request not found.' });
     }
 
     const { data: profile } = await supabase.from('user_profiles').select('role').eq('user_id', req.user.id).single();
 
     if (profile?.role !== 'admin' && requestOwner.user_id !== req.user.id) {
-        return res.status(403).json({ error: 'Forbidden: You do not have permission to upload files for this request.' });
+      return res.status(403).json({ error: 'Forbidden: You do not have permission to upload files for this request.' });
     }
 
     const uploadPromises = files.map(async (file) => {
@@ -468,7 +468,12 @@ const createQuoteForRequest = async (req, res, next) => {
       return fullRequest || requestData;
     })());
 
-    await sendQuoteAddedEmail(requestForEmail, newQuote);
+    try {
+      await sendQuoteAddedEmail(requestForEmail, newQuote);
+    } catch (emailErr) {
+      console.error('Failed to send quote added email:', emailErr);
+      // Do not fail the request if email sending fails
+    }
 
     res.status(201).json(newQuote);
   } catch (err) {
@@ -914,7 +919,7 @@ const updateRequestStatus = async (req, res, next) => {
 
     const updatePayload = { status };
     if (scheduled_start_date) {
-        updatePayload.scheduled_start_date = new Date(scheduled_start_date).toISOString();
+      updatePayload.scheduled_start_date = new Date(scheduled_start_date).toISOString();
     }
 
     logger.log('updatePayload:', updatePayload);

@@ -51,10 +51,10 @@ export function useUpdateRequestStatus() {
         old.map(req =>
           req.id === requestId
             ? {
-                ...req,
-                status,
-                scheduled_start_date: scheduledStartDate ?? req.scheduled_start_date,
-              }
+              ...req,
+              status,
+              scheduled_start_date: scheduledStartDate ?? req.scheduled_start_date,
+            }
             : req
         )
       );
@@ -64,10 +64,10 @@ export function useUpdateRequestStatus() {
           old.map(req =>
             req.id === requestId
               ? {
-                  ...req,
-                  status,
-                  scheduled_start_date: scheduledStartDate ?? req.scheduled_start_date,
-                }
+                ...req,
+                status,
+                scheduled_start_date: scheduledStartDate ?? req.scheduled_start_date,
+              }
               : req
           )
         );
@@ -111,10 +111,10 @@ export function useUpdateRequestStatus() {
     },
     onSuccess: async (data, variables) => {
       logger.log('useUpdateRequestStatus: Success', { data, variables });
-      await queryClient.invalidateQueries({ queryKey: ['requests'], exact: false });
-      await queryClient.invalidateQueries({
-        queryKey: ['request', variables.requestId],
-      });
+      // NOTE: We intentionally do NOT call invalidateQueries here.
+      // The optimistic update (onMutate) already updated the cache.
+      // The Supabase realtime subscription will handle any external changes.
+      // Calling invalidateQueries here caused a double-refetch and UI flicker.
       const event = new CustomEvent('show-snackbar', {
         detail: {
           message: `✅ Request status updated to ${variables.status}!`,
@@ -162,12 +162,12 @@ export function useAcceptQuote() {
         oldData.map(req =>
           req.id === requestId
             ? {
-                ...req,
-                status: 'accepted',
-                quotes: req.quotes.map(q =>
-                  q.id === quoteId ? { ...q, status: 'accepted' } : { ...q, status: 'rejected' }
-                ),
-              }
+              ...req,
+              status: 'accepted',
+              quotes: req.quotes.map(q =>
+                q.id === quoteId ? { ...q, status: 'accepted' } : { ...q, status: 'rejected' }
+              ),
+            }
             : req
         )
       );
@@ -178,12 +178,12 @@ export function useAcceptQuote() {
           oldData.map(req =>
             req.id === requestId
               ? {
-                  ...req,
-                  status: 'accepted',
-                  quotes: req.quotes.map(q =>
-                    q.id === quoteId ? { ...q, status: 'accepted' } : { ...q, status: 'rejected' }
-                  ),
-                }
+                ...req,
+                status: 'accepted',
+                quotes: req.quotes.map(q =>
+                  q.id === quoteId ? { ...q, status: 'accepted' } : { ...q, status: 'rejected' }
+                ),
+              }
               : req
           )
         );
@@ -191,14 +191,14 @@ export function useAcceptQuote() {
 
       if (previousRequestDetail) {
         queryClient.setQueryData<QuoteRequest[]>(['request', requestId], oldData => {
-            if (!oldData || oldData.length === 0) return [];
-            return [{
-                ...oldData[0],
-                status: 'accepted',
-                quotes: oldData[0].quotes.map(q =>
-                    q.id === quoteId ? { ...q, status: 'accepted' } : { ...q, status: 'rejected' }
-                )
-            }];
+          if (!oldData || oldData.length === 0) return [];
+          return [{
+            ...oldData[0],
+            status: 'accepted',
+            quotes: oldData[0].quotes.map(q =>
+              q.id === quoteId ? { ...q, status: 'accepted' } : { ...q, status: 'rejected' }
+            )
+          }];
         });
       }
 
@@ -226,10 +226,7 @@ export function useAcceptQuote() {
     },
     onSuccess: async (data, variables) => {
       logger.log('useAcceptQuote: Success', { data, variables });
-      await queryClient.invalidateQueries({ queryKey: ['requests'], exact: false });
-      await queryClient.invalidateQueries({
-        queryKey: ['request', variables.requestId],
-      });
+      // NOTE: No invalidateQueries here - optimistic update + realtime handles it.
       const event = new CustomEvent('show-snackbar', {
         detail: { message: '✅ Quote accepted!', severity: 'success' },
       });
@@ -257,10 +254,7 @@ export function useCreateQuote() {
     },
     onSuccess: async (data, variables) => {
       logger.log('useCreateQuote: Success', { data, variables });
-      await queryClient.invalidateQueries({ queryKey: ['requests'], exact: false });
-      await queryClient.invalidateQueries({
-        queryKey: ['request', variables.requestId],
-      });
+      // NOTE: No invalidateQueries here - Supabase realtime on 'quotes' table handles it.
       const event = new CustomEvent('show-snackbar', {
         detail: { message: '✅ Quote created!', severity: 'success' },
       });
@@ -300,10 +294,7 @@ export function useUpdateQuote() {
     },
     onSuccess: async (data, variables) => {
       logger.log('useUpdateQuote: Success', { data, variables });
-      await queryClient.invalidateQueries({ queryKey: ['requests'], exact: false });
-      await queryClient.invalidateQueries({
-        queryKey: ['request', variables.requestId],
-      });
+      // NOTE: No invalidateQueries here - Supabase realtime on 'quotes' table handles it.
       const event = new CustomEvent('show-snackbar', {
         detail: { message: '✅ Quote updated!', severity: 'success' },
       });
@@ -331,7 +322,7 @@ export function useSubmitQuoteRequest() {
       return response.data;
     },
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['requests'], exact: false });
+      // NOTE: No invalidateQueries here - Supabase realtime handles it.
       const event = new CustomEvent('show-snackbar', {
         detail: { message: '✅ Request submitted!', severity: 'success' },
       });
@@ -360,10 +351,7 @@ export function useTriageRequest() {
     },
     onSuccess: async (data, variables) => {
       logger.log('useTriageRequest: Success', { data, variables });
-      await queryClient.invalidateQueries({ queryKey: ['requests'], exact: false });
-      await queryClient.invalidateQueries({
-        queryKey: ['request', variables.requestId],
-      });
+      // NOTE: No invalidateQueries here - Supabase realtime handles it.
       const event = new CustomEvent('show-snackbar', {
         detail: { message: '✅ Request triaged!', severity: 'success' },
       });
@@ -457,9 +445,7 @@ export function useMarkRequestAsViewed() {
       );
     },
     onSettled: (_data, _err, requestId) => {
-      // Ensure server truth overrides eventual state
-      queryClient.invalidateQueries({ queryKey: ['requests'], exact: false });
-      queryClient.invalidateQueries({ queryKey: ['request', requestId] });
+      // NOTE: Removed invalidateQueries - optimistic update + realtime handles it.
     },
     onSuccess: () => {
       // silent success is fine; invalidate already runs
@@ -485,10 +471,7 @@ export function useDeleteQuote() {
     },
     onSuccess: async (data, variables) => {
       logger.log('useDeleteQuote: Success', { data, variables });
-      await queryClient.invalidateQueries({ queryKey: ['requests'], exact: false });
-      await queryClient.invalidateQueries({
-        queryKey: ['request', variables.requestId],
-      });
+      // NOTE: No invalidateQueries here - Supabase realtime handles it.
       const event = new CustomEvent('show-snackbar', {
         detail: { message: '✅ Quote deleted successfully!', severity: 'success' },
       });
@@ -526,10 +509,7 @@ export function useUpdateAddressMutation() {
     },
     onSuccess: async (data, variables) => {
       logger.log('useUpdateAddressMutation: Success', { data, variables });
-      await queryClient.invalidateQueries({ queryKey: ['requests'], exact: false });
-      await queryClient.invalidateQueries({
-        queryKey: ['request', variables.requestId],
-      });
+      // NOTE: No invalidateQueries here - Supabase realtime handles it.
       const event = new CustomEvent('show-snackbar', {
         detail: { message: '✅ Address updated!', severity: 'success' },
       });

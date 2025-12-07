@@ -209,10 +209,15 @@ The system uses intelligent query invalidation:
 
 ### Performance Optimizations
 
-- **Debounced invalidation** - Multiple rapid changes trigger only one refetch
+- **Debounced invalidation (300ms)** - Multiple rapid changes within 300ms are coalesced into a single refetch. This prevents:
+  - UI flickering from too-frequent re-renders
+  - Race conditions when closing modals (state getting overwritten by pending updates)
+  - Excessive network requests during bulk database changes
 - **Stale time = 0** - Ensures immediate updates for real-time data
 - **Background refetching** - Updates happen without loading states
 - **Query deduplication** - Identical queries share the same cache
+
+> **Note:** The 300ms debounce was added to `useRealtimeInvalidation()` to fix a race condition where rapid Supabase realtime events would interfere with modal close operations. See ADR for details.
 
 ## Debugging Real-Time Issues
 
@@ -243,6 +248,28 @@ The system includes comprehensive logging:
 **Problem: Admin not seeing user changes**
 - Ensure admin hooks use `useAllRequests()` not `useUserRequests()`
 - Check that query keys are correctly set up for admin vs user
+
+**Problem: Modal requires double-click to close**
+This is typically caused by realtime updates interfering with modal state. The fix involves two changes:
+
+1. **Debounce realtime invalidation** (see Performance Optimizations section above)
+2. **Use hash-only close handler** - Don't update React state directly in close handlers:
+
+```typescript
+// ❌ BAD: Direct state update causes race conditions with realtime
+const handleCloseModal = () => {
+  setSelectedRequest(null);  // Gets overwritten by realtime before React finishes
+  window.location.hash = '#/dashboard';
+};
+
+// ✅ GOOD: Only change hash, let hashchange listener update state
+const handleCloseModal = () => {
+  window.location.hash = '#/dashboard';
+  // The useEffect hashchange listener calls setSelectedRequest(null)
+};
+```
+
+This pattern ensures the modal close works like a native anchor link, which is immune to React state race conditions.
 
 ### Testing Real-Time Updates
 

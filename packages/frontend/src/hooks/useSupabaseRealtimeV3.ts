@@ -250,15 +250,42 @@ export function useRealtimeInvalidation(userId?: string) {
   useEffect(() => {
     logger.log('🔌 Setting up centralized realtime invalidation');
 
-    // Helper to invalidate all relevant query keys
+    // DEBOUNCE: Coalesce multiple rapid updates into a single invalidation
+    // This prevents flickering and race conditions with modal state
+    let debounceTimer: NodeJS.Timeout | null = null;
+    let pendingRequestIds: Set<string> = new Set();
+
+    const debouncedInvalidate = () => {
+      // Clear any pending timer
+      if (debounceTimer) {
+        clearTimeout(debounceTimer);
+      }
+
+      // Schedule invalidation after 300ms of no new events
+      debounceTimer = setTimeout(() => {
+        logger.log('🗑️ Debounced invalidation executing for', pendingRequestIds.size, 'requests');
+        queryClient.invalidateQueries({ queryKey: ['requests'], exact: false });
+
+        // Invalidate specific requests if we have IDs
+        pendingRequestIds.forEach(requestId => {
+          queryClient.invalidateQueries({ queryKey: ['request', requestId] });
+        });
+
+        if (userId) {
+          queryClient.invalidateQueries({ queryKey: ['requests', userId] });
+        }
+
+        // Clear pending IDs
+        pendingRequestIds = new Set();
+      }, 300);
+    };
+
+    // Helper to queue invalidation (debounced)
     const invalidateAll = (requestId?: string) => {
-      queryClient.invalidateQueries({ queryKey: ['requests'], exact: false });
       if (requestId) {
-        queryClient.invalidateQueries({ queryKey: ['request', requestId] });
+        pendingRequestIds.add(requestId);
       }
-      if (userId) {
-        queryClient.invalidateQueries({ queryKey: ['requests', userId] });
-      }
+      debouncedInvalidate();
     };
 
     // Subscribe to requests table (all events)
@@ -292,6 +319,10 @@ export function useRealtimeInvalidation(userId?: string) {
       .subscribe();
 
     return () => {
+      // Clear debounce timer on cleanup
+      if (debounceTimer) {
+        clearTimeout(debounceTimer);
+      }
       supabase.removeChannel(reqChannel);
       supabase.removeChannel(quotesChannel);
     };

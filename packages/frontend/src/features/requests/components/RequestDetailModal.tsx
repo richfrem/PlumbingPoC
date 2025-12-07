@@ -49,12 +49,14 @@ const RequestDetailModal: React.FC<RequestDetailModalProps> = ({ isOpen, onClose
     return () => clearInterval(interval);
   }, [isOpen, requestId, refetch]);
 
-  useEffect(() => {
-    if (!isOpen || !requestId) return;
-    const handleFocus = () => refetch();
-    window.addEventListener('focus', handleFocus);
-    return () => window.removeEventListener('focus', handleFocus);
-  }, [isOpen, requestId, refetch]);
+  // DISABLED: This focus handler was causing race conditions when clicking the close button.
+  // The click triggers a focus event which calls refetch(), conflicting with the close operation.
+  // useEffect(() => {
+  //   if (!isOpen || !requestId) return;
+  //   const handleFocus = () => refetch();
+  //   window.addEventListener('focus', handleFocus);
+  //   return () => window.removeEventListener('focus', handleFocus);
+  // }, [isOpen, requestId, refetch]);
 
   const updateStatusMutation = useUpdateRequestStatus();
   const acceptQuoteMutation = useAcceptQuote();
@@ -218,7 +220,7 @@ const RequestDetailModal: React.FC<RequestDetailModalProps> = ({ isOpen, onClose
     if (!request) return;
     try {
       await apiClient.patch(`/requests/${request.id}`, addressData);
-      queryClient.invalidateQueries({ queryKey: ['requests'], exact: false });
+      // NOTE: No invalidateQueries here - Supabase realtime handles it.
       setSnackbarMessage('Service address updated successfully!');
       setSnackbarSeverity('success');
       setSnackbarOpen(true);
@@ -305,8 +307,14 @@ const RequestDetailModal: React.FC<RequestDetailModalProps> = ({ isOpen, onClose
   );
 
   return (
-    <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0,0,0,0.6)', zIndex: 1100, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <Paper elevation={24} sx={{ width: '95%', maxWidth: '800px', height: '90vh', p: 0, position: 'relative', display: 'flex', flexDirection: 'column', bgcolor: '#f4f6f8', overflow: 'hidden' }}>
+    <div
+      style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0,0,0,0.6)', zIndex: 1100, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+    >
+      <Paper
+        elevation={24}
+        onClick={(e) => e.stopPropagation()}
+        sx={{ width: '95%', maxWidth: '800px', height: '90vh', p: 0, position: 'relative', display: 'flex', flexDirection: 'column', bgcolor: '#f4f6f8', overflow: 'hidden' }}
+      >
 
         <ModalHeader
           title={headerTitle}
