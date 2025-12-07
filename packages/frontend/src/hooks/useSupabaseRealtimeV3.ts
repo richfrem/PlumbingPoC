@@ -252,7 +252,7 @@ export function useRealtimeInvalidation(userId?: string) {
 
     // DEBOUNCE: Coalesce multiple rapid updates into a single invalidation
     // This prevents flickering and race conditions with modal state
-    let debounceTimer: NodeJS.Timeout | null = null;
+    let debounceTimer: ReturnType<typeof setTimeout> | null = null;
     let pendingRequestIds: Set<string> = new Set();
 
     const debouncedInvalidate = () => {
