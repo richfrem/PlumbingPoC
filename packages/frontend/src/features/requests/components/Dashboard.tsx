@@ -450,6 +450,7 @@ const Dashboard: React.FC<DashboardProps> = ({ requests: allRequests, loading, e
           onClose={handleCloseModal}
           request={selectedRequest}
           onUpdateRequest={handleModalUpdate}
+          closeHref="#/dashboard"
         />
       )}
     </>

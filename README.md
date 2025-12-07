@@ -131,7 +131,7 @@ Document the practical lessons from applying AI to small-business workflows.
 
 📄 License & Contact
 
-License: MIT © 2025 Richard Fremmerlid
+License: MIT © 2026 Richard Fremmerlid
 
 Contact: richard.fremmerlid@gmail.com
 

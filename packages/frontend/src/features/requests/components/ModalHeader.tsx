@@ -12,12 +12,23 @@ interface ModalHeaderProps {
   actions?: React.ReactNode;
   // Optional status color to theme the header
   statusColor?: string;
+  // Optional href for the close button (for Admin Dashboard hash nav)
+  closeHref?: string;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const ModalHeader: React.FC<ModalHeaderProps> = ({ title, subtitle, onClose: _onClose, actions, statusColor }) => {
+const ModalHeader: React.FC<ModalHeaderProps> = ({ title, subtitle, onClose, actions, statusColor, closeHref }) => {
   // Use status color if provided, otherwise default to grey
   const bgColor = statusColor || 'grey.800';
+
+  const handleClose = (e: React.MouseEvent) => {
+    // Only prevent default if we are NOT using the native link behavior
+    if (!closeHref) {
+      e.preventDefault();
+      if (onClose) {
+        onClose();
+      }
+    }
+  };
 
   return (
     <Box sx={{
@@ -42,17 +53,48 @@ const ModalHeader: React.FC<ModalHeaderProps> = ({ title, subtitle, onClose: _on
       </Box>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
         {actions}
-        {/* Using native anchor for close - this bypasses all React event handling issues */}
-        <a href="#/dashboard" style={{ textDecoration: 'none' }}>
-          <IconButton
-            aria-label="Close modal"
+
+        {closeHref ? (
+          /* Admin Dashboard: Explicit native anchor (No MUI components to interfere with events) */
+          <Box
+            component="a"
+            href={closeHref}
             sx={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              position: 'relative',
+              boxSizing: 'border-box',
+              WebkitTapHighlightColor: 'transparent',
+              backgroundColor: 'transparent',
+              outline: 0,
+              border: 0,
+              margin: 0,
+              borderRadius: '50%',
+              padding: '8px',
+              cursor: 'pointer',
+              userSelect: 'none',
+              verticalAlign: 'middle',
+              appearance: 'none',
+              textDecoration: 'none',
               color: '#fff',
+              '&:hover': {
+                backgroundColor: 'rgba(255, 255, 255, 0.08)'
+              }
             }}
           >
             <XIcon size={24} />
+          </Box>
+        ) : (
+          /* Customer View: Use standard onClick handler */
+          <IconButton
+            aria-label="Close modal"
+            onClick={handleClose}
+            sx={{ color: '#fff' }}
+          >
+            <XIcon size={24} />
           </IconButton>
-        </a>
+        )}
       </Box>
     </Box>
   );
