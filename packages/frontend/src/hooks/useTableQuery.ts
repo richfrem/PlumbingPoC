@@ -64,7 +64,7 @@
  * - Custom API client: For HTTP requests
  */
 
-import { useQuery, UseQueryOptions, useQueryClient } from '@tanstack/react-query';
+import { useQuery, UseQueryOptions } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import apiClient from '../lib/apiClient';
 import { useSupabaseRealtimeV3 } from './useSupabaseRealtimeV3';
@@ -107,6 +107,7 @@ interface TableQueryOptions<T> extends Omit<UseQueryOptions<T[], Error>, 'queryK
  *   additionalTables: ['quotes', 'users']
  * });
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function useTableQuery<T = any>(
   table: string,
   options: TableQueryOptions<T> = {}
@@ -119,8 +120,6 @@ export function useTableQuery<T = any>(
     queryKey: customQueryKey,
     ...queryOptions
   } = options;
-
-  const queryClient = useQueryClient();
 
   // Build query key
   const queryKey = customQueryKey || [table, userId].filter(Boolean);
@@ -162,35 +161,35 @@ export function useTableQuery<T = any>(
   const tableConfigs = useMemo(() => {
     const allSubscribedTables = [table, ...additionalTables];
     return allSubscribedTables.map(tableName => {
-        // Define the ROOT query keys to invalidate when this table changes.
-        // By invalidating the root ['requests'], TanStack Query (with exact: false)
-        // will correctly invalidate both the admin's ['requests'] query and the
-        // user's ['requests', 'user-id-123'] query.
-        let queriesToInvalidate: string[][] = [];
+      // Define the ROOT query keys to invalidate when this table changes.
+      // By invalidating the root ['requests'], TanStack Query (with exact: false)
+      // will correctly invalidate both the admin's ['requests'] query and the
+      // user's ['requests', 'user-id-123'] query.
+      let queriesToInvalidate: string[][] = [];
 
-        // Any change on a critical table should invalidate all 'requests' queries.
-        if (tableName === 'requests' || ['quotes', 'request_notes', 'quote_attachments'].includes(tableName)) {
-            queriesToInvalidate.push(['requests']); // Root for all request lists.
-            queriesToInvalidate.push(['request']);  // Root for all single request detail views.
-            if (userId) {
-                queriesToInvalidate.push(['requests', userId]); // Specific user requests
-            }
+      // Any change on a critical table should invalidate all 'requests' queries.
+      if (tableName === 'requests' || ['quotes', 'request_notes', 'quote_attachments'].includes(tableName)) {
+        queriesToInvalidate.push(['requests']); // Root for all request lists.
+        queriesToInvalidate.push(['request']);  // Root for all single request detail views.
+        if (userId) {
+          queriesToInvalidate.push(['requests', userId]); // Specific user requests
         }
+      }
 
-        // Always invalidate the queries for the table that actually changed (e.g., ['quotes']).
-        queriesToInvalidate.push([tableName]);
+      // Always invalidate the queries for the table that actually changed (e.g., ['quotes']).
+      queriesToInvalidate.push([tableName]);
 
-        // Remove duplicates just in case
-        queriesToInvalidate = queriesToInvalidate.filter((arr, index, self) =>
-            index === self.findIndex((t) => JSON.stringify(t) === JSON.stringify(arr))
-        );
+      // Remove duplicates just in case
+      queriesToInvalidate = queriesToInvalidate.filter((arr, index, self) =>
+        index === self.findIndex((t) => JSON.stringify(t) === JSON.stringify(arr))
+      );
 
-        return {
-            table: tableName,
-            invalidateQueries: queriesToInvalidate
-        };
+      return {
+        table: tableName,
+        invalidateQueries: queriesToInvalidate
+      };
     });
-  }, [table, additionalTables]); // IMPORTANT: The `userId` dependency has been removed.
+  }, [table, additionalTables, userId]); // IMPORTANT: The `userId` dependency has been restored.
 
   // The `onEvent` handler has been removed. We now rely exclusively on the `invalidateQueries`
   // array passed to the hook, creating a single, clear source of truth for real-time logic.
@@ -215,6 +214,7 @@ export function useTableQuery<T = any>(
  */
 
 // Requests with related data
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function useRequestsQuery(userId?: string, options?: Omit<TableQueryOptions<any>, 'userId'>) {
   return useTableQuery('requests', {
     ...options,
@@ -226,6 +226,7 @@ export function useRequestsQuery(userId?: string, options?: Omit<TableQueryOptio
 }
 
 // Quotes for a specific request
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function useQuotesQuery(requestId: string, options?: TableQueryOptions<any>) {
   return useTableQuery('quotes', {
     ...options,
@@ -236,6 +237,7 @@ export function useQuotesQuery(requestId: string, options?: TableQueryOptions<an
 }
 
 // User profile data
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function useProfileQuery(userId: string, options?: TableQueryOptions<any>) {
   return useTableQuery('profiles', {
     ...options,
@@ -246,6 +248,7 @@ export function useProfileQuery(userId: string, options?: TableQueryOptions<any>
 }
 
 // All users (admin only)
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function useUsersQuery(options?: TableQueryOptions<any>) {
   return useTableQuery('users', {
     ...options,

@@ -7,8 +7,7 @@ import cors from 'cors';
 // Locally, it loads the .env file as needed.
 import dotenv from 'dotenv';
 dotenv.config({ path: '../../.env', override: false });
-import logger from './utils/logger.js';
-import AppError from './utils/appError.js';
+// logger and AppError imports removed
 import globalErrorHandler from './middleware/errorMiddleware.js';
 
 import requestRoutes from './routes/requestRoutes.js';

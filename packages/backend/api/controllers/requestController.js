@@ -653,7 +653,7 @@ const markRequestAsViewed = async (req, res, next) => {
 
     // Atomically update the status to 'viewed' ONLY IF it is currently 'quoted'.
     // This prevents overwriting other statuses. We also ensure the user owns the request.
-    const { data, error } = await supabase
+    const { error } = await supabase
       .from('requests')
       .update({ status: 'viewed' })
       .eq('id', id)

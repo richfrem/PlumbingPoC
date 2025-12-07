@@ -34,7 +34,7 @@ export interface QuoteRequest {
   is_emergency: boolean;
   answers: { question: string; answer: string }[];
   quote_attachments: QuoteAttachment[];
-  user_profiles: { name: string; email: string; phone: string; [key: string]: any; } | null;
+  user_profiles: { name: string; email: string; phone: string;[key: string]: unknown; } | null;
   service_address: string;
   quotes: Quote[];
   request_notes: RequestNote[];

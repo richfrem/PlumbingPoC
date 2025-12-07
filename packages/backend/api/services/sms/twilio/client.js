@@ -1,6 +1,6 @@
 // packages/backend/api/services/sms/twilio/client.js
 
-import axios from 'axios';
+// axios import removed
 import { database as supabase } from '../../../config/supabase/index.js';
 import twilio from 'twilio';
 import { logger } from '../../../../src/lib/logger.js';

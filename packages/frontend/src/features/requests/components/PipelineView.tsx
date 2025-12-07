@@ -1,7 +1,7 @@
 // packages/frontend/src/features/requests/components/PipelineView.tsx
 
 import React from 'react';
-import { Box, Typography, Paper, Badge, Chip, Collapse } from '@mui/material';
+import { Box, Typography, Paper, Chip, Collapse } from '@mui/material';
 import { Inbox, DollarSign, Calendar, Wrench, FileText, CheckCircle, AlertTriangle } from 'lucide-react';
 import { QuoteRequest } from '../types';
 import statusColors from '../../../lib/statusColors.json';
@@ -211,7 +211,7 @@ const PipelineView: React.FC<PipelineViewProps> = ({
                     bgcolor: statusColors[status as keyof typeof statusColors],
                     color: ['#FBC02D', '#F57C00'].includes(statusColors[status as keyof typeof statusColors]) ? '#000' : '#fff',
                   }),
-                  ...( activeFilterStatus !== status && {
+                  ...(activeFilterStatus !== status && {
                     color: statusColors[status as keyof typeof statusColors],
                   }),
                 }}

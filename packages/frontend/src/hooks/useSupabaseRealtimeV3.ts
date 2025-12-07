@@ -93,6 +93,7 @@ interface TableConfig {
 
 interface RealtimeOptions {
   enabled?: boolean;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   onEvent?: (event: string, table: string, payload: any) => void;
 }
 
@@ -133,6 +134,7 @@ export function useSupabaseRealtimeV3(
 ) {
   const { enabled = true, onEvent } = options;
   const queryClient = useQueryClient();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const channelRef = useRef<any>(null);
 
   useEffect(() => {
@@ -164,7 +166,9 @@ export function useSupabaseRealtimeV3(
             schema,
             table: config.table,
             ...(config.filter && { filter: config.filter })
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
           } as any,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           (payload: any) => {
             logger.log(`🔄 Realtime v3: ${event} on ${config.table}`, {
               recordId: payload.new?.id || payload.old?.id,
@@ -252,7 +256,7 @@ export function useRealtimeInvalidation(userId?: string) {
 
     // DEBOUNCE: Coalesce multiple rapid updates into a single invalidation
     // This prevents flickering and race conditions with modal state
-    let debounceTimer: NodeJS.Timeout | null = null;
+    let debounceTimer: ReturnType<typeof setTimeout> | null = null;
     let pendingRequestIds: Set<string> = new Set();
 
     const debouncedInvalidate = () => {
@@ -294,6 +298,7 @@ export function useRealtimeInvalidation(userId?: string) {
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'requests' },
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (payload: any) => {
           logger.log('[realtime] requests payload', payload);
           const newRow = payload.new ?? payload.record ?? null;
@@ -309,6 +314,7 @@ export function useRealtimeInvalidation(userId?: string) {
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'quotes' },
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (payload: any) => {
           logger.log('[realtime] quotes payload', payload);
           const newRow = payload.new ?? payload.record ?? null;
