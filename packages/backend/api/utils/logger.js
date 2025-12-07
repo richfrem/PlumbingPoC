@@ -1,6 +1,6 @@
 import winston from 'winston';
 
-const { combine, timestamp, json, colorize, simple, printf } = winston.format;
+const { combine, timestamp, json, colorize, simple } = winston.format;
 
 // logFormat removed (unused)
 

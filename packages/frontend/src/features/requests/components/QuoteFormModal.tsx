@@ -1,7 +1,7 @@
 // packages/frontend/src/features/requests/components/QuoteFormModal.tsx
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Box, Typography, Paper, TextField, Button, Divider, InputAdornment, Chip, Grid, CircularProgress } from '@mui/material';
+import { Box, Typography, Paper, TextField, Button, InputAdornment, Chip, Grid, CircularProgress } from '@mui/material';
 import { useAuth } from '../../auth/AuthContext';
 import apiClient from '../../../lib/apiClient';
 import { getQuoteStatusChipColor } from '../../../lib/statusColors';
@@ -17,6 +17,7 @@ import AttachmentSection from './AttachmentSection';
 interface QuoteFormModalProps {
   isOpen: boolean;
   onClose: (updated?: boolean) => void;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   quote?: any;
   mode: 'create' | 'update' | 'change_order' | 'view';
   request: QuoteRequest;
@@ -68,6 +69,7 @@ const QuoteFormModal: React.FC<QuoteFormModalProps> = ({ isOpen, onClose, quote,
       setNewAttachments([]);
 
       if (quote) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         let detailsObj: any = {};
         try {
           detailsObj = typeof quote.details === 'string' ? JSON.parse(quote.details) : (quote.details || {});

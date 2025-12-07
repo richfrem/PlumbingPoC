@@ -68,7 +68,7 @@ const ReviewsSection: React.FC = () => (
                 <Star key={i} className="w-6 h-6 text-yellow-400 fill-current" />
               ))}
             </div>
-            <p className="text-gray-700 mb-4 italic">"{testimonial.text}"</p>
+            <p className="text-gray-700 mb-4 italic">&ldquo;{testimonial.text}&rdquo;</p>
             <div className="font-bold text-gray-900">{testimonial.name}</div>
           </div>
         ))}

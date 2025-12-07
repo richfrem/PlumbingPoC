@@ -8,10 +8,10 @@ import { QuoteRequest } from '../types';
 // This sub-component now lives inside the component that uses it.
 const AnswerItem: React.FC<{ question: string; answer: string }> = ({ question, answer }) => (
   <Grid container spacing={1} sx={{ mb: 1 }}>
-    <Grid item xs={12} sm={5}>
+    <Grid size={{ xs: 12, sm: 5 }}>
       <Typography variant="body2" sx={{ fontWeight: 'bold', color: 'text.secondary' }}>{question}</Typography>
     </Grid>
-    <Grid item xs={12} sm={7}>
+    <Grid size={{ xs: 12, sm: 7 }}>
       <Typography variant="body1">{answer || 'N/A'}</Typography>
     </Grid>
   </Grid>
@@ -42,7 +42,7 @@ const RequestProblemDetails: React.FC<RequestProblemDetailsProps> = ({ request }
           <AlertTriangle size={16} /> Reported Problem
         </Typography>
         <Typography variant="body1" sx={{ fontStyle: 'italic', mt: 1 }}>
-          "{problemDescriptionAnswer?.answer || 'N/A'}"
+          &quot;{problemDescriptionAnswer?.answer || 'N/A'}&quot;
         </Typography>
       </Box>
       <Divider />

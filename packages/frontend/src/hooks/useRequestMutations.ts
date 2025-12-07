@@ -245,6 +245,7 @@ export function useCreateQuote() {
       quote,
     }: {
       requestId: string;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       quote: any;
     }) => {
       const response = await apiClient.post(
@@ -261,7 +262,7 @@ export function useCreateQuote() {
       });
       window.dispatchEvent(event);
     },
-    onError: (error, _variables) => {
+    onError: (error) => {
       logger.error('useCreateQuote: Error', error);
       const event = new CustomEvent('show-snackbar', {
         detail: {
@@ -285,6 +286,7 @@ export function useUpdateQuote() {
     }: {
       requestId: string;
       quoteId: string;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       quote: any;
     }) => {
       const response = await apiClient.put(

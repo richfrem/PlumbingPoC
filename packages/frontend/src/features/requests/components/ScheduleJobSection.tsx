@@ -17,7 +17,7 @@ const ScheduleJobSection: React.FC<ScheduleJobSectionProps> = ({
   onDateChange,
   onSaveSchedule,
   isUpdating,
-  dateChanged
+
 }) => {
   return (
     <Paper sx={{ p: 3, borderRadius: 2, border: '1px solid', borderColor: 'divider', bgcolor: 'grey.50' }}>
@@ -48,7 +48,7 @@ const ScheduleJobSection: React.FC<ScheduleJobSectionProps> = ({
 
         {scheduledDate && (
           <Alert severity="info" sx={{ mb: 1 }}>
-            Ready to schedule job for {new Date(scheduledDate).toLocaleDateString()}. Click "Schedule Job" to confirm.
+            Ready to schedule job for {new Date(scheduledDate).toLocaleDateString()}. Click &quot;Schedule Job&quot; to confirm.
           </Alert>
         )}
 

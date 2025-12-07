@@ -14,6 +14,7 @@ import CustomerInfoSection from './CustomerInfoSection';
 interface InvoiceFormModalProps {
   isOpen: boolean;
   onClose: (updated?: boolean) => void;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   invoice?: any;
   mode: 'create' | 'edit' | 'view';
   request: QuoteRequest;
@@ -54,7 +55,9 @@ const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
       if (invoice) {
         // Load existing invoice data
         const lineItems = invoice.line_items || [];
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const labor = lineItems.filter((item: any) => item.type === 'labor');
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const materials = lineItems.filter((item: any) => item.type === 'material');
 
         setLaborItems(labor.length > 0 ? labor : [{ description: '', quantity: '1', unit_price: '', total: 0 }]);
@@ -85,7 +88,7 @@ const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
         }
       }, 100);
     }
-  }, [invoice, isOpen, mode, request.accepted_quote_id]);
+  }, [invoice, isOpen, mode, request.accepted_quote_id, editable]);
 
   const loadQuoteData = async (quoteId: string) => {
     try {
@@ -97,6 +100,7 @@ const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
         const details = typeof quote.details === 'string' ? JSON.parse(quote.details) : quote.details;
 
         // Convert quote items to invoice line items
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const laborLineItems = (details.labor_items || []).map((item: any) => ({
           description: item.description,
           quantity: '1',
@@ -105,6 +109,7 @@ const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
           type: 'labor'
         }));
 
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const materialLineItems = (details.material_items || []).map((item: any) => ({
           description: item.description,
           quantity: '1',
@@ -211,11 +216,10 @@ const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
         payment_method: paymentMethod || null
       };
 
-      let response;
       if (mode === 'create') {
-        response = await apiClient.post(`/requests/${requestId}/invoices`, invoiceData);
+        await apiClient.post(`/requests/${requestId}/invoices`, invoiceData);
       } else {
-        response = await apiClient.patch(`/invoices/${invoice.id}`, invoiceData);
+        await apiClient.patch(`/invoices/${invoice.id}`, invoiceData);
       }
 
       window.dispatchEvent(new CustomEvent('show-snackbar', {
@@ -328,8 +332,8 @@ const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
             request={request}
             initialAddress={request.service_address}
             isAdmin={false}
-            onSave={async () => {}}
-            onModeChange={() => {}}
+            onSave={async () => { }}
+            onModeChange={() => { }}
           />
 
           <Divider sx={{ my: 3 }} />
@@ -340,7 +344,7 @@ const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
           </Typography>
           {laborItems.map((item, index) => (
             <Grid container spacing={2} key={index} sx={{ mb: 2 }}>
-              <Grid item xs={12} sm={5}>
+              <Grid size={{ xs: 12, sm: 5 }}>
                 <TextField
                   fullWidth
                   size="small"
@@ -351,7 +355,7 @@ const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
                   inputRef={index === 0 ? firstFieldRef : undefined}
                 />
               </Grid>
-              <Grid item xs={4} sm={2}>
+              <Grid size={{ xs: 4, sm: 2 }}>
                 <TextField
                   fullWidth
                   size="small"
@@ -362,7 +366,7 @@ const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
                   disabled={isReadOnly}
                 />
               </Grid>
-              <Grid item xs={4} sm={2}>
+              <Grid size={{ xs: 4, sm: 2 }}>
                 <TextField
                   fullWidth
                   size="small"
@@ -376,7 +380,7 @@ const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
                   }}
                 />
               </Grid>
-              <Grid item xs={3} sm={2}>
+              <Grid size={{ xs: 3, sm: 2 }}>
                 <TextField
                   fullWidth
                   size="small"
@@ -388,7 +392,7 @@ const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
                   }}
                 />
               </Grid>
-              <Grid item xs={1} sm={1}>
+              <Grid size={{ xs: 1, sm: 1 }}>
                 {!isReadOnly && laborItems.length > 1 && (
                   <Button
                     size="small"
@@ -415,7 +419,7 @@ const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
           </Typography>
           {materialItems.map((item, index) => (
             <Grid container spacing={2} key={index} sx={{ mb: 2 }}>
-              <Grid item xs={12} sm={5}>
+              <Grid size={{ xs: 12, sm: 5 }}>
                 <TextField
                   fullWidth
                   size="small"
@@ -425,7 +429,7 @@ const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
                   disabled={isReadOnly}
                 />
               </Grid>
-              <Grid item xs={4} sm={2}>
+              <Grid size={{ xs: 4, sm: 2 }}>
                 <TextField
                   fullWidth
                   size="small"
@@ -436,7 +440,7 @@ const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
                   disabled={isReadOnly}
                 />
               </Grid>
-              <Grid item xs={4} sm={2}>
+              <Grid size={{ xs: 4, sm: 2 }}>
                 <TextField
                   fullWidth
                   size="small"
@@ -450,7 +454,7 @@ const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
                   }}
                 />
               </Grid>
-              <Grid item xs={3} sm={2}>
+              <Grid size={{ xs: 3, sm: 2 }}>
                 <TextField
                   fullWidth
                   size="small"
@@ -462,7 +466,7 @@ const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
                   }}
                 />
               </Grid>
-              <Grid item xs={1} sm={1}>
+              <Grid size={{ xs: 1, sm: 1 }}>
                 {!isReadOnly && materialItems.length > 1 && (
                   <Button
                     size="small"
@@ -517,7 +521,7 @@ const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
 
           {/* Due Date and Payment */}
           <Grid container spacing={2} sx={{ mb: 3 }}>
-            <Grid item xs={12} sm={6}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
                 fullWidth
                 label="Due Date"
@@ -528,7 +532,7 @@ const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
                 InputLabelProps={{ shrink: true }}
               />
             </Grid>
-            <Grid item xs={12} sm={6}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
                 fullWidth
                 select

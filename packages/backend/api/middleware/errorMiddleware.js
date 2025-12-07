@@ -28,7 +28,7 @@ const sendErrorProd = (err, res) => {
     }
 };
 
-export default (err, req, res, _next) => {
+export default (err, req, res) => {
     err.statusCode = err.statusCode || 500;
     err.status = err.status || 'error';
 

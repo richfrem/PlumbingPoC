@@ -1,16 +1,16 @@
 // packages/frontend/src/features/requests/components/Dashboard.tsx
 
 import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
-import { flushSync } from 'react-dom';
+
 import { useAuth } from '../../auth/AuthContext';
 import { Box, Typography, CircularProgress, Paper, Chip, Button, ButtonGroup, FormControlLabel, Switch, FormControl, InputLabel, Select, MenuItem, InputAdornment } from '@mui/material';
 import { DataGrid, GridColDef } from '@mui/x-data-grid';
 import RequestDetailModal from './RequestDetailModal';
 import PipelineView from './PipelineView';
 import { AlertTriangle, Map, Table, Siren, CalendarDays } from 'lucide-react';
-import { getRequestStatusChipColor, getRequestStatusPinColor } from '../../../lib/statusColors';
+
 import statusColors from '../../../lib/statusColors.json';
-import { QuoteRequest, Quote } from '../types';
+import { QuoteRequest } from '../types';
 import MapView from '../../admin/components/MapView';
 import { useRealtimeInvalidation } from '../../../hooks/useSupabaseRealtimeV3';
 import { logger } from '../../../lib/logger';
@@ -123,6 +123,7 @@ const Dashboard: React.FC<DashboardProps> = ({ requests: allRequests, loading, e
     }
   }, [filteredRequests, viewMode]);
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleRowClick = (params: any) => {
     // Instead of directly opening the modal, navigate via hash so URL reflects state
     const id = params.id as string;
@@ -185,21 +186,7 @@ const Dashboard: React.FC<DashboardProps> = ({ requests: allRequests, loading, e
     }
   }, [activePipelineStage]);
 
-  const allStatuses = [
-    'all',
-    'new',
-    'viewed',
-    'quoted',
-    'accepted',
-    'scheduled',
-    'in_progress',
-    'completed',
-    'invoiced',
-    'paid',
-    'overdue',
-    'disputed',
-    'cancelled'
-  ];
+
 
   const columns: GridColDef[] = [
     // 1. STATUS: Most important workflow state.
@@ -322,7 +309,7 @@ const Dashboard: React.FC<DashboardProps> = ({ requests: allRequests, loading, e
           {/* Main Dashboard Header */}
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
             <Typography variant="h4" sx={{ fontWeight: 'bold' }}>
-              Plumber's Command Center
+              Plumber&apos;s Command Center
             </Typography>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
               {/* Date Filter */}
