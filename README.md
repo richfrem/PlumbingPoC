@@ -29,11 +29,15 @@ Below are screenshots demonstrating how customers interact with the AI-powered q
 
 | Step | Description | Screenshot |
 |------|--------------|-------------|
-| 1️⃣ | AI assistant greeting & emergency prompt | ![](docs/screenshots/customer_intake_start.png) |
-| 2️⃣ | Property and ownership questions | ![](docs/screenshots/customer_intake_question1.png) |
-| 3️⃣ | Access and drainage problem details | ![](docs/screenshots/customer_intake_question2.png) |
-| 4️⃣ | Review and confirmation summary | ![](docs/screenshots/customer_intake_summary.png) |
-| 5️⃣ | Service location and contact confirmation | ![](docs/screenshots/customer_intake_confirmation.png) |
+| 1️⃣ | Landing Page — Professional trust & clear CTA | ![](docs/screenshots/landing_page.png) |
+| 2️⃣ | AI Assistant Start — Context-aware greeting | ![](docs/screenshots/intake_chat_start.png) |
+| 3️⃣ | Emergency Triage — Immediate urgency assessment | ![](docs/screenshots/intake_chat_emergency.png) |
+| 4️⃣ | Property Details — Residential/Commercial routing | ![](docs/screenshots/intake_chat_property.png) |
+| 5️⃣ | Service Selection — Categorization for dispatch | ![](docs/screenshots/intake_chat_service_type.png) |
+| 6️⃣ | Location Context — Identification of leak source | ![](docs/screenshots/intake_chat_location.png) |
+| 7️⃣ | Severity Analysis — **AI Generated** based on context | ![](docs/screenshots/intake_chat_severity.png) |
+| 8️⃣ | Access & Obstacles — **AI Generated** logistics check | ![](docs/screenshots/intake_chat_access.png) |
+| 9️⃣ | Confirmation — Summary & contact info collection | ![](docs/screenshots/intake_chat_confirm.png) |
 
 ---
 
@@ -51,8 +55,18 @@ The following screenshots highlight the internal workflow for trades professiona
 | 6️⃣ | Communication log (contractor notes) | ![](docs/screenshots/job_docket_message.png) |
 | 7️⃣ | Create new quote (labor & materials input) | ![](docs/screenshots/quote_create_form.png) |
 | 8️⃣ | Saved quote summary with taxes and expiry | ![](docs/screenshots/quote_saved_summary.png) |
-| 9️⃣ | Map view — route optimization and job clustering | ![](docs/screenshots/map_view.png) |
-| 🔟 | SMS alert received via Twilio (instant notification) | ![](docs/screenshots/sms_received_by_admin.png) |
+| 9️⃣ | Quote Accepted — status updates & scheduling prompt | ![](docs/screenshots/quote_accepted.png) |
+| 🔟 | Scheduling — calendar input to set job date | ![](docs/screenshots/job_scheduling.png) |
+| 1️⃣1️⃣ | Job Scheduled — ready to start (green status) | ![](docs/screenshots/job_ready_to_start.png) |
+| 1️⃣2️⃣ | Job In Progress — active job tracking (orange status) | ![](docs/screenshots/job_in_progress.png) |
+| 1️⃣3️⃣ | Job Completion — log final cost & notes for profitability tracking | ![](docs/screenshots/job_completion_modal.png) |
+| 1️⃣4️⃣ | Billing Pipeline — Tracking unpaid/disputed invoices | ![](docs/screenshots/billing_tab.png) |
+| 1️⃣5️⃣ | Create Invoice — One-click generation from quote | ![](docs/screenshots/job_docket_create_invoice.png) |
+| 1️⃣6️⃣ | Invoice Editor — Smart defaults & tax calculation | ![](docs/screenshots/invoice_modal_filled.png) |
+| 1️⃣7️⃣ | Invoice Sent — Professional PDF delivery | ![](docs/screenshots/invoice_view_sent.png) |
+| 1️⃣8️⃣ | Issues Dashboard — Managing overdue/disputed payments | ![](docs/screenshots/dashboard_payment_issues.png) |
+| 1️⃣9️⃣ | Map view — route optimization and job clustering | ![](docs/screenshots/map_view.png) |
+| 2️⃣0️⃣ | SMS alert received via Twilio (instant notification) | ![](docs/screenshots/sms_received_by_admin.png) |
 
 ---
 
@@ -129,73 +143,15 @@ Need a managed/hosted version or a custom adaptation for another service industr
 
 ## 📜 License
 
-This project is licensed under the **Creative Commons Attribution 4.0 International License (CC BY 4.0)**.
+This project is licensed under the **MIT License**.
 You are free to use, modify, and distribute this project — even commercially — as long as proper credit is given.
 
-**Attribution requirement:**
-"Created by [Richard Fremmerlid](https://github.com/richardfremmerlid) — Copilot for Trades (https://copilotfortrades.com)"
-
 © 2025 Richard Fremmerlid
-[View full license →](https://creativecommons.org/licenses/by/4.0/)
+[View full license →](LICENSE)
 
 
 ---
 
-# What screenshots to create (exact shots & filenames)
 
-Create these as **PNG**, 1440×900 (or your native display width), in **dark or light** theme — just be consistent. Blur/redact any personal info. Save into `docs/screenshots/` with the exact filenames below.
 
-1) **Dashboard overview**
-   - File: `dashboard_overview.png`
-   - What: Main admin dashboard showing multiple requests across statuses (New, Quoted, Scheduled, Completed, Paid). Include a visible count or badges if available.
-
-2) **Quote agent modal (intake)**
-   - File: `quote_agent_modal.png`
-   - What: The conversational intake UI mid-flow (a question with options or a photo upload prompt). Make the “AI is helping” feel obvious.
-
-3) **AI triage summary card**
-   - File: `triage_summary_card.png`
-   - What: Show the triage scores (priority/profitability) and the summarized explanation for a request.
-
-4) **Job docket modal / request detail**
-   - File: `job_docket_modal.png`
-   - What: The detailed view for a single request (history, notes, attachments, status controls).
-
-5) **Map view (active jobs)**
-   - File: `map_view.png`
-   - What: The interactive map with multiple pins around your region. Include at least one selected pin with its info tooltip (if available).
-
-6) **Invoice flow**
-   - File: `invoice_flow.png`
-   - What: The invoice creation/edit screen OR the invoice preview, plus the “Mark Paid” action (if present).
-
-7) **SMS notification example**
-   - File: `sms_notification.png`
-   - What: A screenshot of an actual/placeholder SMS alert on a phone simulator or web preview (“New lead received…”).
-
-8) **Customer intake flow (public site)**
-   - File: `customer_intake_flow.png`
-   - What: The public-facing quote request page (before login) or the first step of the intake conversation from a customer’s view.
-
-> Pro tips
-> - Use seed/demo data that looks realistic (“Leaking faucet in Fernwood”, “Hot water tank replacement”).
-> - Make sure timestamps, badges, or progress indicators are visible — they communicate “live system” instantly.
-> - Keep browser UI minimal (hide bookmarks bar; full-window the app).
-> - If possible, keep a consistent primary color/brand through all screenshots for cohesion.
-
----
-
-# Optional: Kilo Code AI prompts (to speed up)
-
-- **Rename & split READMEs**
-  > “Rename README.md to INTERNAL_DEV_README.md. Create a new root README.md using the public template I provide. Ensure all internal setup sections remain only in INTERNAL_DEV_README.md and link to it from README.md.”
-
-- **Insert screenshot gallery**
-  > “Create `docs/screenshots/` if missing and add markdown gallery in README.md under a ‘📸 App Snapshots’ section. Use the exact filenames: dashboard_overview.png, quote_agent_modal.png, triage_summary_card.png, job_docket_modal.png, map_view.png, invoice_flow.png, sms_notification.png, customer_intake_flow.png.”
-
-- **Author metadata**
-  > “Add my author name ‘Richard Fremmerlid’ to README.md footer and set the license to MIT with the current year.”
-
----
-
-If you want, I can also generate a tiny `docs/ARCHITECTURE.md` to link from the README (1-page diagram + bullets) — just say the word and I’ll draft it.
+> Last updated: 2025-12-07 

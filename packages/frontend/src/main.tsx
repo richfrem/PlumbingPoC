@@ -15,7 +15,7 @@ import UserMenu from './features/auth/components/UserMenu';
 import ProfileModal from './features/profile/components/ProfileModal';
 import Dashboard from './features/requests/components/Dashboard';
 import MyRequests from './features/requests/components/MyRequests';
-import { QuoteRequest } from './features/requests/types';
+// QuoteRequest removed (unused)
 import { ServiceDefinition } from './lib/serviceDefinitions';
 import ServiceDetailPage from './features/services/ServiceDetailPage';
 import { useUserRequests, useAllRequests, useRequestById } from './hooks'; // New standardized hooks
@@ -94,7 +94,7 @@ const AppContent: React.FC = () => {
     return () => {
       window.removeEventListener('hashchange', handleHashChange);
     };
-  }, []);
+  }, [route]);
 
   const handleOpenQuoteModal = () => {
     if (!user) {
@@ -523,13 +523,13 @@ const AppContent: React.FC = () => {
         </footer>
 
         {route !== '#/dashboard' && (
-            <a
-                href="tel:555-123-4567"
-                className="fixed bottom-6 right-6 z-50 bg-red-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-red-700 transition-colors inline-flex items-center space-x-2 shadow-lg"
-            >
-                <Phone className="w-5 h-5" />
-                <span>Emergency Line</span>
-            </a>
+          <a
+            href="tel:555-123-4567"
+            className="fixed bottom-6 right-6 z-50 bg-red-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-red-700 transition-colors inline-flex items-center space-x-2 shadow-lg"
+          >
+            <Phone className="w-5 h-5" />
+            <span>Emergency Line</span>
+          </a>
         )}
       </div>
 
@@ -553,13 +553,13 @@ const AppContent: React.FC = () => {
 const queryClient = new QueryClient();
 
 const App: React.FC = () => {
-    return (
-        <QueryClientProvider client={queryClient}>
-            <AuthProvider>
-                <AppContent />
-            </AuthProvider>
-        </QueryClientProvider>
-    )
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <AppContent />
+      </AuthProvider>
+    </QueryClientProvider>
+  )
 }
 
 const root = document.getElementById('root');

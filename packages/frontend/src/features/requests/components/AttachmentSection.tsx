@@ -2,10 +2,9 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { useDropzone } from 'react-dropzone';
-import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../../../lib/supabaseClient';
 import apiClient from '../../../lib/apiClient';
-import { Box, Typography, Paper, Button, CircularProgress, Alert, IconButton, Divider } from '@mui/material';
+import { Box, Typography, Paper, CircularProgress, Alert, IconButton, Divider } from '@mui/material';
 import { FileText as FileTextIcon, Paperclip, X as XIcon, UploadCloud } from 'lucide-react';
 import { QuoteAttachment } from '../types';
 import { useRequestById } from '../../../hooks';
@@ -69,7 +68,6 @@ const AttachmentSection: React.FC<AttachmentSectionProps> = ({ requestId, attach
   const [pendingImageUrls, setPendingImageUrls] = useState<{ [key: string]: string }>({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const queryClient = useQueryClient();
 
   logger.log('🔧 AttachmentSection DEBUG:', {
     requestId,
@@ -86,7 +84,10 @@ const AttachmentSection: React.FC<AttachmentSectionProps> = ({ requestId, attach
     enabled: !!requestId && !isNewRequest // Only fetch for real request IDs, not "new-request"
   });
   const request = requestArray?.[0];
-  const attachments = isNewRequest ? [] : (request?.quote_attachments || initialAttachments || []);
+  const attachments = useMemo(() =>
+    isNewRequest ? [] : (request?.quote_attachments || initialAttachments || []),
+    [isNewRequest, request?.quote_attachments, initialAttachments]
+  );
 
   // Clear signed URLs and pending images when requestId changes to prevent showing old attachments
   useEffect(() => {
@@ -99,7 +100,7 @@ const AttachmentSection: React.FC<AttachmentSectionProps> = ({ requestId, attach
         URL.revokeObjectURL(url);
       }
     });
-  }, [requestId]);
+  }, [requestId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   logger.log('🔍 AttachmentSection using standardized real-time system:', {
     requestId,
@@ -152,21 +153,21 @@ const AttachmentSection: React.FC<AttachmentSectionProps> = ({ requestId, attach
         .then(({ data, error }) => {
           if (error) throw error;
           if (data) {
-           const urlMap = attachments.reduce((acc, att, index) => {
-             if (data[index] && data[index].signedUrl) {
-               acc[att.id] = data[index].signedUrl;
-             }
-             return acc;
-           }, {} as { [key: string]: string });
-           setSignedUrls(urlMap);
-         }
+            const urlMap = attachments.reduce((acc, att, index) => {
+              if (data[index] && data[index].signedUrl) {
+                acc[att.id] = data[index].signedUrl;
+              }
+              return acc;
+            }, {} as { [key: string]: string });
+            setSignedUrls(urlMap);
+          }
         })
-        .catch(err => setError("Failed to load attachments."))
+        .catch(() => setError("Failed to load attachments."))
         .finally(() => setLoading(false));
     } else {
-        setSignedUrls({});
+      setSignedUrls({});
     }
-  }, [stableAttachmentKey]);
+  }, [stableAttachmentKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const objectUrls: { [key: string]: string } = {};
@@ -189,7 +190,7 @@ const AttachmentSection: React.FC<AttachmentSectionProps> = ({ requestId, attach
         }
       });
     };
-  }, [stablePendingFileKey]); // Use the new stable key here.
+  }, [stablePendingFileKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Cleanup effect when component unmounts
   useEffect(() => {
@@ -201,7 +202,7 @@ const AttachmentSection: React.FC<AttachmentSectionProps> = ({ requestId, attach
         }
       });
     };
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const uploadFiles = async (files: File[]) => {
     if (!files || files.length === 0) return;
@@ -234,6 +235,7 @@ const AttachmentSection: React.FC<AttachmentSectionProps> = ({ requestId, attach
 
       // Call onUpdate callback if parent component needs additional side effects
       onUpdate?.();
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       console.error('❌ Attachment upload failed:', err);
       setError(err?.response?.data?.error || err.message || 'Failed to upload files.');
@@ -242,26 +244,7 @@ const AttachmentSection: React.FC<AttachmentSectionProps> = ({ requestId, attach
     }
   };
 
-  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const files = event.target.files;
-    if (!files || files.length === 0) return;
 
-    logger.log('🔧 AttachmentSection handleFileUpload:', {
-      filesCount: files.length,
-      hasOnNewFiles: !!onNewFiles,
-      requestId,
-      editable
-    });
-
-    if (onNewFiles) {
-      onNewFiles(Array.from(files));
-      event.target.value = '';
-      return;
-    }
-
-    await uploadFiles(Array.from(files));
-    event.target.value = '';
-  };
 
   const allUrls = { ...signedUrls, ...pendingImageUrls };
   const requestAttachments = attachments.filter(att => !att.quote_id);

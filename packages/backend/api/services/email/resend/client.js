@@ -239,7 +239,7 @@ const sendQuoteAddedEmail = (request, quote) => {
 
   const html = `
       <div style="font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; max-width:600px; margin:0 auto;">
-        <p style="color:#374151">A new quote for <strong>$${quote.quote_amount.toFixed(2)}</strong> has been added to your request.</p>
+        <p style="color:#374151">A new quote for <strong>$${Number(quote.quote_amount).toFixed(2)}</strong> has been added to your request.</p>
         <p style="text-align:center; margin:16px 0;"><a href="${requestUrl}" style="background:#10b981;color:white;padding:10px 16px;border-radius:6px;text-decoration:none;display:inline-block">View quote</a></p>
 
         <h4 style="margin-top:8px;color:#111827">Request details</h4>
@@ -253,7 +253,7 @@ const sendQuoteAddedEmail = (request, quote) => {
       </div>
     `;
 
-  const text = `A new quote for $${quote.quote_amount.toFixed(2)} has been added.\n\nRequest ID: ${request.id}\nSummary: ${rawSummary}\nType: ${humanizedCategory}\nEmergency?: ${asapFlag}\nScheduled: ${scheduled}\nService address: ${serviceAddress}\nCustomer: ${customerName} — ${customerPhone}\n\nView it here: ${requestUrl}\n\nThanks,\nPlumbing POC`;
+  const text = `A new quote for $${Number(quote.quote_amount).toFixed(2)} has been added.\n\nRequest ID: ${request.id}\nSummary: ${rawSummary}\nType: ${humanizedCategory}\nEmergency?: ${asapFlag}\nScheduled: ${scheduled}\nService address: ${serviceAddress}\nCustomer: ${customerName} — ${customerPhone}\n\nView it here: ${requestUrl}\n\nThanks,\nPlumbing POC`;
 
   return sendEmail({ to: recipientEmail, subject, html, text, requestId: request.id });
 };

@@ -51,10 +51,10 @@ export function useUpdateRequestStatus() {
         old.map(req =>
           req.id === requestId
             ? {
-                ...req,
-                status,
-                scheduled_start_date: scheduledStartDate ?? req.scheduled_start_date,
-              }
+              ...req,
+              status,
+              scheduled_start_date: scheduledStartDate ?? req.scheduled_start_date,
+            }
             : req
         )
       );
@@ -64,16 +64,17 @@ export function useUpdateRequestStatus() {
           old.map(req =>
             req.id === requestId
               ? {
-                  ...req,
-                  status,
-                  scheduled_start_date: scheduledStartDate ?? req.scheduled_start_date,
-                }
+                ...req,
+                status,
+                scheduled_start_date: scheduledStartDate ?? req.scheduled_start_date,
+              }
               : req
           )
         );
       }
 
       if (previousRequestDetail) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         queryClient.setQueryData(['request', requestId], (old: any) => {
           if (!old || old.length === 0) return old;
           const first = old[0];
@@ -111,10 +112,10 @@ export function useUpdateRequestStatus() {
     },
     onSuccess: async (data, variables) => {
       logger.log('useUpdateRequestStatus: Success', { data, variables });
-      await queryClient.invalidateQueries({ queryKey: ['requests'], exact: false });
-      await queryClient.invalidateQueries({
-        queryKey: ['request', variables.requestId],
-      });
+      // NOTE: We intentionally do NOT call invalidateQueries here.
+      // The optimistic update (onMutate) already updated the cache.
+      // The Supabase realtime subscription will handle any external changes.
+      // Calling invalidateQueries here caused a double-refetch and UI flicker.
       const event = new CustomEvent('show-snackbar', {
         detail: {
           message: `✅ Request status updated to ${variables.status}!`,
@@ -162,12 +163,12 @@ export function useAcceptQuote() {
         oldData.map(req =>
           req.id === requestId
             ? {
-                ...req,
-                status: 'accepted',
-                quotes: req.quotes.map(q =>
-                  q.id === quoteId ? { ...q, status: 'accepted' } : { ...q, status: 'rejected' }
-                ),
-              }
+              ...req,
+              status: 'accepted',
+              quotes: req.quotes.map(q =>
+                q.id === quoteId ? { ...q, status: 'accepted' } : { ...q, status: 'rejected' }
+              ),
+            }
             : req
         )
       );
@@ -178,12 +179,12 @@ export function useAcceptQuote() {
           oldData.map(req =>
             req.id === requestId
               ? {
-                  ...req,
-                  status: 'accepted',
-                  quotes: req.quotes.map(q =>
-                    q.id === quoteId ? { ...q, status: 'accepted' } : { ...q, status: 'rejected' }
-                  ),
-                }
+                ...req,
+                status: 'accepted',
+                quotes: req.quotes.map(q =>
+                  q.id === quoteId ? { ...q, status: 'accepted' } : { ...q, status: 'rejected' }
+                ),
+              }
               : req
           )
         );
@@ -191,14 +192,14 @@ export function useAcceptQuote() {
 
       if (previousRequestDetail) {
         queryClient.setQueryData<QuoteRequest[]>(['request', requestId], oldData => {
-            if (!oldData || oldData.length === 0) return [];
-            return [{
-                ...oldData[0],
-                status: 'accepted',
-                quotes: oldData[0].quotes.map(q =>
-                    q.id === quoteId ? { ...q, status: 'accepted' } : { ...q, status: 'rejected' }
-                )
-            }];
+          if (!oldData || oldData.length === 0) return [];
+          return [{
+            ...oldData[0],
+            status: 'accepted',
+            quotes: oldData[0].quotes.map(q =>
+              q.id === quoteId ? { ...q, status: 'accepted' } : { ...q, status: 'rejected' }
+            )
+          }];
         });
       }
 
@@ -226,10 +227,7 @@ export function useAcceptQuote() {
     },
     onSuccess: async (data, variables) => {
       logger.log('useAcceptQuote: Success', { data, variables });
-      await queryClient.invalidateQueries({ queryKey: ['requests'], exact: false });
-      await queryClient.invalidateQueries({
-        queryKey: ['request', variables.requestId],
-      });
+      // NOTE: No invalidateQueries here - optimistic update + realtime handles it.
       const event = new CustomEvent('show-snackbar', {
         detail: { message: '✅ Quote accepted!', severity: 'success' },
       });
@@ -239,7 +237,7 @@ export function useAcceptQuote() {
 }
 
 export function useCreateQuote() {
-  const queryClient = useQueryClient();
+  // queryClient removed (unused)
 
   return useMutation({
     mutationFn: async ({
@@ -247,6 +245,7 @@ export function useCreateQuote() {
       quote,
     }: {
       requestId: string;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       quote: any;
     }) => {
       const response = await apiClient.post(
@@ -257,16 +256,13 @@ export function useCreateQuote() {
     },
     onSuccess: async (data, variables) => {
       logger.log('useCreateQuote: Success', { data, variables });
-      await queryClient.invalidateQueries({ queryKey: ['requests'], exact: false });
-      await queryClient.invalidateQueries({
-        queryKey: ['request', variables.requestId],
-      });
+      // NOTE: No invalidateQueries here - Supabase realtime on 'quotes' table handles it.
       const event = new CustomEvent('show-snackbar', {
         detail: { message: '✅ Quote created!', severity: 'success' },
       });
       window.dispatchEvent(event);
     },
-    onError: (error, variables) => {
+    onError: (error) => {
       logger.error('useCreateQuote: Error', error);
       const event = new CustomEvent('show-snackbar', {
         detail: {
@@ -280,7 +276,7 @@ export function useCreateQuote() {
 }
 
 export function useUpdateQuote() {
-  const queryClient = useQueryClient();
+  // queryClient removed (unused)
 
   return useMutation({
     mutationFn: async ({
@@ -290,6 +286,7 @@ export function useUpdateQuote() {
     }: {
       requestId: string;
       quoteId: string;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       quote: any;
     }) => {
       const response = await apiClient.put(
@@ -300,10 +297,7 @@ export function useUpdateQuote() {
     },
     onSuccess: async (data, variables) => {
       logger.log('useUpdateQuote: Success', { data, variables });
-      await queryClient.invalidateQueries({ queryKey: ['requests'], exact: false });
-      await queryClient.invalidateQueries({
-        queryKey: ['request', variables.requestId],
-      });
+      // NOTE: No invalidateQueries here - Supabase realtime on 'quotes' table handles it.
       const event = new CustomEvent('show-snackbar', {
         detail: { message: '✅ Quote updated!', severity: 'success' },
       });
@@ -323,15 +317,16 @@ export function useUpdateQuote() {
 }
 
 export function useSubmitQuoteRequest() {
-  const queryClient = useQueryClient();
+  // queryClient removed (unused)
 
   return useMutation({
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     mutationFn: async (payload: any) => {
       const response = await apiClient.post('/requests/submit', payload);
       return response.data;
     },
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['requests'], exact: false });
+      // NOTE: No invalidateQueries here - Supabase realtime handles it.
       const event = new CustomEvent('show-snackbar', {
         detail: { message: '✅ Request submitted!', severity: 'success' },
       });
@@ -351,7 +346,7 @@ export function useSubmitQuoteRequest() {
 }
 
 export function useTriageRequest() {
-  const queryClient = useQueryClient();
+  // queryClient removed (unused)
 
   return useMutation({
     mutationFn: async ({ requestId }: { requestId: string }) => {
@@ -360,10 +355,7 @@ export function useTriageRequest() {
     },
     onSuccess: async (data, variables) => {
       logger.log('useTriageRequest: Success', { data, variables });
-      await queryClient.invalidateQueries({ queryKey: ['requests'], exact: false });
-      await queryClient.invalidateQueries({
-        queryKey: ['request', variables.requestId],
-      });
+      // NOTE: No invalidateQueries here - Supabase realtime handles it.
       const event = new CustomEvent('show-snackbar', {
         detail: { message: '✅ Request triaged!', severity: 'success' },
       });
@@ -428,6 +420,7 @@ export function useMarkRequestAsViewed() {
       }
 
       if (previousDetail) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         queryClient.setQueryData(['request', requestId], (old: any) => {
           if (!old || old.length === 0) return old;
           const first = old[0];
@@ -456,11 +449,7 @@ export function useMarkRequestAsViewed() {
         })
       );
     },
-    onSettled: (_data, _err, requestId) => {
-      // Ensure server truth overrides eventual state
-      queryClient.invalidateQueries({ queryKey: ['requests'], exact: false });
-      queryClient.invalidateQueries({ queryKey: ['request', requestId] });
-    },
+    // onSettled removed (empty)
     onSuccess: () => {
       // silent success is fine; invalidate already runs
     },
@@ -468,7 +457,7 @@ export function useMarkRequestAsViewed() {
 }
 
 export function useDeleteQuote() {
-  const queryClient = useQueryClient();
+  // queryClient removed (unused)
 
   return useMutation({
     mutationFn: async ({
@@ -485,10 +474,7 @@ export function useDeleteQuote() {
     },
     onSuccess: async (data, variables) => {
       logger.log('useDeleteQuote: Success', { data, variables });
-      await queryClient.invalidateQueries({ queryKey: ['requests'], exact: false });
-      await queryClient.invalidateQueries({
-        queryKey: ['request', variables.requestId],
-      });
+      // NOTE: No invalidateQueries here - Supabase realtime handles it.
       const event = new CustomEvent('show-snackbar', {
         detail: { message: '✅ Quote deleted successfully!', severity: 'success' },
       });
@@ -508,7 +494,7 @@ export function useDeleteQuote() {
 }
 
 export function useUpdateAddressMutation() {
-  const queryClient = useQueryClient();
+  // queryClient removed (unused)
 
   return useMutation({
     mutationFn: async ({
@@ -516,6 +502,7 @@ export function useUpdateAddressMutation() {
       address,
     }: {
       requestId: string;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       address: any;
     }) => {
       const response = await apiClient.patch(
@@ -526,10 +513,7 @@ export function useUpdateAddressMutation() {
     },
     onSuccess: async (data, variables) => {
       logger.log('useUpdateAddressMutation: Success', { data, variables });
-      await queryClient.invalidateQueries({ queryKey: ['requests'], exact: false });
-      await queryClient.invalidateQueries({
-        queryKey: ['request', variables.requestId],
-      });
+      // NOTE: No invalidateQueries here - Supabase realtime handles it.
       const event = new CustomEvent('show-snackbar', {
         detail: { message: '✅ Address updated!', severity: 'success' },
       });

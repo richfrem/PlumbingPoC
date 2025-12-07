@@ -93,6 +93,7 @@ interface TableConfig {
 
 interface RealtimeOptions {
   enabled?: boolean;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   onEvent?: (event: string, table: string, payload: any) => void;
 }
 
@@ -133,6 +134,7 @@ export function useSupabaseRealtimeV3(
 ) {
   const { enabled = true, onEvent } = options;
   const queryClient = useQueryClient();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const channelRef = useRef<any>(null);
 
   useEffect(() => {
@@ -164,7 +166,9 @@ export function useSupabaseRealtimeV3(
             schema,
             table: config.table,
             ...(config.filter && { filter: config.filter })
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
           } as any,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           (payload: any) => {
             logger.log(`🔄 Realtime v3: ${event} on ${config.table}`, {
               recordId: payload.new?.id || payload.old?.id,
@@ -250,15 +254,42 @@ export function useRealtimeInvalidation(userId?: string) {
   useEffect(() => {
     logger.log('🔌 Setting up centralized realtime invalidation');
 
-    // Helper to invalidate all relevant query keys
+    // DEBOUNCE: Coalesce multiple rapid updates into a single invalidation
+    // This prevents flickering and race conditions with modal state
+    let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+    let pendingRequestIds: Set<string> = new Set();
+
+    const debouncedInvalidate = () => {
+      // Clear any pending timer
+      if (debounceTimer) {
+        clearTimeout(debounceTimer);
+      }
+
+      // Schedule invalidation after 300ms of no new events
+      debounceTimer = setTimeout(() => {
+        logger.log('🗑️ Debounced invalidation executing for', pendingRequestIds.size, 'requests');
+        queryClient.invalidateQueries({ queryKey: ['requests'], exact: false });
+
+        // Invalidate specific requests if we have IDs
+        pendingRequestIds.forEach(requestId => {
+          queryClient.invalidateQueries({ queryKey: ['request', requestId] });
+        });
+
+        if (userId) {
+          queryClient.invalidateQueries({ queryKey: ['requests', userId] });
+        }
+
+        // Clear pending IDs
+        pendingRequestIds = new Set();
+      }, 300);
+    };
+
+    // Helper to queue invalidation (debounced)
     const invalidateAll = (requestId?: string) => {
-      queryClient.invalidateQueries({ queryKey: ['requests'], exact: false });
       if (requestId) {
-        queryClient.invalidateQueries({ queryKey: ['request', requestId] });
+        pendingRequestIds.add(requestId);
       }
-      if (userId) {
-        queryClient.invalidateQueries({ queryKey: ['requests', userId] });
-      }
+      debouncedInvalidate();
     };
 
     // Subscribe to requests table (all events)
@@ -267,6 +298,7 @@ export function useRealtimeInvalidation(userId?: string) {
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'requests' },
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (payload: any) => {
           logger.log('[realtime] requests payload', payload);
           const newRow = payload.new ?? payload.record ?? null;
@@ -282,6 +314,7 @@ export function useRealtimeInvalidation(userId?: string) {
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'quotes' },
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (payload: any) => {
           logger.log('[realtime] quotes payload', payload);
           const newRow = payload.new ?? payload.record ?? null;
@@ -292,6 +325,10 @@ export function useRealtimeInvalidation(userId?: string) {
       .subscribe();
 
     return () => {
+      // Clear debounce timer on cleanup
+      if (debounceTimer) {
+        clearTimeout(debounceTimer);
+      }
       supabase.removeChannel(reqChannel);
       supabase.removeChannel(quotesChannel);
     };

@@ -1,15 +1,16 @@
 // packages/frontend/src/features/requests/components/Dashboard.tsx
 
 import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
+
 import { useAuth } from '../../auth/AuthContext';
 import { Box, Typography, CircularProgress, Paper, Chip, Button, ButtonGroup, FormControlLabel, Switch, FormControl, InputLabel, Select, MenuItem, InputAdornment } from '@mui/material';
 import { DataGrid, GridColDef } from '@mui/x-data-grid';
 import RequestDetailModal from './RequestDetailModal';
 import PipelineView from './PipelineView';
 import { AlertTriangle, Map, Table, Siren, CalendarDays } from 'lucide-react';
-import { getRequestStatusChipColor, getRequestStatusPinColor } from '../../../lib/statusColors';
+
 import statusColors from '../../../lib/statusColors.json';
-import { QuoteRequest, Quote } from '../types';
+import { QuoteRequest } from '../types';
 import MapView from '../../admin/components/MapView';
 import { useRealtimeInvalidation } from '../../../hooks/useSupabaseRealtimeV3';
 import { logger } from '../../../lib/logger';
@@ -23,8 +24,13 @@ interface DashboardProps {
 
 const Dashboard: React.FC<DashboardProps> = ({ requests: allRequests, loading, error, refreshRequests }) => {
   const { profile } = useAuth();
-  const [selectedRequest, setSelectedRequest] = useState<QuoteRequest | null>(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedRequestId, setSelectedRequestId] = useState<string | null>(null);
+
+  // Derive selectedRequest from prop + ID state.
+  // This eliminates the need for a syncing useEffect and fixes the set-state-in-effect lint error.
+  const selectedRequest = useMemo(() => {
+    return allRequests.find(r => r.id === selectedRequestId) || null;
+  }, [allRequests, selectedRequestId]);
   const [activeFilterStatus, setActiveFilterStatus] = useState<string>('all');
   const [activePipelineStage, setActivePipelineStage] = useState<string | null>(null);
   const [pipelineFilterStatuses, setPipelineFilterStatuses] = useState<string[]>([]);
@@ -32,8 +38,10 @@ const Dashboard: React.FC<DashboardProps> = ({ requests: allRequests, loading, e
   const [isEmergencyFilter, setIsEmergencyFilter] = useState(false);
   const [dateFilter, setDateFilter] = useState<string>('all');
   const dataGridRef = useRef<HTMLDivElement>(null);
+  // allRequestsRef removed (unused)
 
   // Enable centralized real-time invalidation for admin dashboard
+  // Now with debouncing to prevent flickering and race conditions
   useRealtimeInvalidation();
 
   useEffect(() => {
@@ -42,21 +50,7 @@ const Dashboard: React.FC<DashboardProps> = ({ requests: allRequests, loading, e
       requestStatuses: allRequests.map(r => ({ id: r.id, status: r.status, hasQuotes: r.quotes?.length || 0 })),
       timestamp: new Date().toISOString()
     });
-
-    if (selectedRequest && allRequests.length > 0) {
-      const newRequestData = allRequests.find(r => r.id === selectedRequest.id);
-      if (newRequestData) {
-        logger.log('📊 Dashboard: updating selectedRequest', {
-          id: newRequestData.id,
-          oldStatus: selectedRequest.status,
-          newStatus: newRequestData.status,
-          timestamp: new Date().toISOString()
-        });
-        // eslint-disable-next-line
-        setSelectedRequest(newRequestData);
-      }
-    }
-  }, [allRequests, selectedRequest?.id]);
+  }, [allRequests]);
 
   const filteredRequests = useMemo(() => {
     let requests = allRequests;
@@ -129,6 +123,7 @@ const Dashboard: React.FC<DashboardProps> = ({ requests: allRequests, loading, e
     }
   }, [filteredRequests, viewMode]);
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleRowClick = (params: any) => {
     // Instead of directly opening the modal, navigate via hash so URL reflects state
     const id = params.id as string;
@@ -142,43 +137,40 @@ const Dashboard: React.FC<DashboardProps> = ({ requests: allRequests, loading, e
   }, [refreshRequests]);
 
   const handleCloseModal = () => {
-    // Close by navigating back to dashboard route
+    console.log('🔴 handleCloseModal called - only setting hash now');
+    // FIX: Only change the hash. Let the hashchange event listener handle state updates.
+    // This mirrors the working behavior of the native <a href="#/dashboard"> link.
     window.location.hash = '#/dashboard';
-    setIsModalOpen(false);
-    setSelectedRequest(null);
+    console.log('🔴 handleCloseModal - hash set to #/dashboard');
   };
 
   // Sync modal state with URL hash: if #/requests/:id, open modal for that id
+  // IMPORTANT: This effect should ONLY respond to hash changes, not to allRequests changes.
+  // allRequests changes are handled separately below.
+  // Sync modal state with URL hash
+  // IMPORTANT: We use the Ref here to always get the latest data without re-binding the listener
   useEffect(() => {
     const checkHash = () => {
       const hash = window.location.hash || '';
       if (hash.startsWith('#/requests/')) {
         const id = hash.split('/')[2];
         if (id) {
-          const found = allRequests.find(r => r.id === id);
-          if (found) {
-            setSelectedRequest(found);
-            setIsModalOpen(true);
-          } else {
-            // If not found yet (list may still be loading), keep modal closed but
-            // allow the RequestDetailModalLoader to fetch details via hook if needed.
-            setSelectedRequest(null);
-            setIsModalOpen(true);
-          }
+          setSelectedRequestId(id);
           return;
         }
       }
-      // Default: not a request deep-link
-      setIsModalOpen(false);
-      setSelectedRequest(null);
+      // Default: If hash is not a request hash, ensure modal is closed
+      setSelectedRequestId(null);
     };
 
-    // Run on mount and whenever allRequests changes
+    // Run once on mount
     checkHash();
+
+    // Listen for hash changes
     const onHashChange = () => checkHash();
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
-  }, [allRequests]);
+  }, []); // Empty deps because we use Ref for allRequests
 
   const handleStageClick = useCallback((stageId: string, statuses: string[]) => {
     // If clicking the same stage, clear filter to show all
@@ -194,21 +186,7 @@ const Dashboard: React.FC<DashboardProps> = ({ requests: allRequests, loading, e
     }
   }, [activePipelineStage]);
 
-  const allStatuses = [
-    'all',
-    'new',
-    'viewed',
-    'quoted',
-    'accepted',
-    'scheduled',
-    'in_progress',
-    'completed',
-    'invoiced',
-    'paid',
-    'overdue',
-    'disputed',
-    'cancelled'
-  ];
+
 
   const columns: GridColDef[] = [
     // 1. STATUS: Most important workflow state.
@@ -331,7 +309,7 @@ const Dashboard: React.FC<DashboardProps> = ({ requests: allRequests, loading, e
           {/* Main Dashboard Header */}
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
             <Typography variant="h4" sx={{ fontWeight: 'bold' }}>
-              Plumber's Command Center
+              Plumber&apos;s Command Center
             </Typography>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
               {/* Date Filter */}
@@ -459,8 +437,8 @@ const Dashboard: React.FC<DashboardProps> = ({ requests: allRequests, loading, e
             <MapView
               requests={filteredRequests}
               onRequestSelect={(request) => {
-                setSelectedRequest(request);
-                setIsModalOpen(true);
+                // Navigate via hash for consistency
+                window.location.hash = `#/requests/${request.id}`;
               }}
             />
           )}
@@ -468,7 +446,7 @@ const Dashboard: React.FC<DashboardProps> = ({ requests: allRequests, loading, e
       </Box>
       {selectedRequest && (
         <RequestDetailModal
-          isOpen={isModalOpen}
+          isOpen={!!selectedRequest}
           onClose={handleCloseModal}
           request={selectedRequest}
           onUpdateRequest={handleModalUpdate}

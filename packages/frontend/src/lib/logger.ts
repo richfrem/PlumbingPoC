@@ -6,31 +6,31 @@
 const isLoggingEnabled = import.meta.env.VITE_ENABLE_CONSOLE_LOGGING === 'true';
 
 export const logger = {
-  log: (...args: any[]) => {
+  log: (...args: unknown[]) => {
     if (isLoggingEnabled) {
       console.log(...args);
     }
   },
 
-  error: (...args: any[]) => {
+  error: (...args: unknown[]) => {
     if (isLoggingEnabled) {
       console.error(...args);
     }
   },
 
-  warn: (...args: any[]) => {
+  warn: (...args: unknown[]) => {
     if (isLoggingEnabled) {
       console.warn(...args);
     }
   },
 
-  info: (...args: any[]) => {
+  info: (...args: unknown[]) => {
     if (isLoggingEnabled) {
       console.info(...args);
     }
   },
 
-  debug: (...args: any[]) => {
+  debug: (...args: unknown[]) => {
     if (isLoggingEnabled) {
       console.debug(...args);
     }

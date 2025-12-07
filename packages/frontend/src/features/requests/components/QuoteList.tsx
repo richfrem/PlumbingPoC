@@ -21,10 +21,12 @@ const QuoteList: React.FC<QuoteListProps> = ({ request, isReadOnly, isUpdating, 
   const { profile } = useAuth();
   const [showQuoteForm, setShowQuoteForm] = useState(false);
   const [quoteModalMode, setQuoteModalMode] = useState<'create' | 'update' | 'change_order' | 'view'>('create');
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [selectedQuote, setSelectedQuote] = useState<any | null>(null);
 
   const isAdmin = profile?.role === 'admin';
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleOpenQuoteForm = (mode: 'create' | 'update' | 'change_order' | 'view', quote?: any) => {
     setQuoteModalMode(mode);
     setSelectedQuote(quote || null);
@@ -50,7 +52,7 @@ const QuoteList: React.FC<QuoteListProps> = ({ request, isReadOnly, isUpdating, 
           <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 6, gap: 2 }}>
             <FilePlus size={38} />
             <Typography variant="h6">No quotes have been added yet</Typography>
-            <Typography variant="body2" color="text.secondary">Once a contractor adds a quote it'll appear here.</Typography>
+            <Typography variant="body2" color="text.secondary">Once a contractor adds a quote it&apos;ll appear here.</Typography>
             {isAdmin ? (
               <Button variant="contained" startIcon={<FilePlus />} sx={{ mt: 1 }} onClick={() => handleOpenQuoteForm('create')}>
                 + Add First Quote

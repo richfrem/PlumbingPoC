@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth } from '../../auth/AuthContext';
-import { Box, Paper, Button, Snackbar, Alert, Grid, Typography, CircularProgress } from '@mui/material';
+import { Box, Paper, Button, Snackbar, Alert, Grid, Typography } from '@mui/material';
 import { Zap, RefreshCw } from 'lucide-react';
 import { QuoteRequest } from '../types';
 import AttachmentSection from './AttachmentSection';
@@ -19,7 +19,7 @@ import InvoiceFormModal from './InvoiceFormModal';
 import CustomerInfoSection from './CustomerInfoSection';
 import ScheduleJobSection from './ScheduleJobSection';
 import { useUpdateRequestStatus, useAcceptQuote, useTriageRequest, useUpdateAddressMutation, useMarkRequestAsViewed, useInvoiceById } from '../../../hooks';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { useRequestById } from '../../../hooks';
 import statusColors from '../../../lib/statusColors.json';
 
@@ -34,7 +34,7 @@ const RequestDetailModal: React.FC<RequestDetailModalProps> = ({ isOpen, onClose
   const { profile } = useAuth();
 
   const requestId = initialRequest?.id;
-  const { data: requestArray, loading, error, refetch } = useRequestById(requestId || '', {
+  const { data: requestArray, loading, refetch } = useRequestById(requestId || '', {
     enabled: !!requestId && isOpen
   });
   const request = requestArray?.[0] || initialRequest;
@@ -49,19 +49,20 @@ const RequestDetailModal: React.FC<RequestDetailModalProps> = ({ isOpen, onClose
     return () => clearInterval(interval);
   }, [isOpen, requestId, refetch]);
 
-  useEffect(() => {
-    if (!isOpen || !requestId) return;
-    const handleFocus = () => refetch();
-    window.addEventListener('focus', handleFocus);
-    return () => window.removeEventListener('focus', handleFocus);
-  }, [isOpen, requestId, refetch]);
+  // DISABLED: This focus handler was causing race conditions when clicking the close button.
+  // The click triggers a focus event which calls refetch(), conflicting with the close operation.
+  // useEffect(() => {
+  //   if (!isOpen || !requestId) return;
+  //   const handleFocus = () => refetch();
+  //   window.addEventListener('focus', handleFocus);
+  //   return () => window.removeEventListener('focus', handleFocus);
+  // }, [isOpen, requestId, refetch]);
 
   const updateStatusMutation = useUpdateRequestStatus();
   const acceptQuoteMutation = useAcceptQuote();
   const triageMutation = useTriageRequest();
   const updateAddressMutation = useUpdateAddressMutation();
   const markAsViewedMutation = useMarkRequestAsViewed();
-  const queryClient = useQueryClient();
 
   const completeJobMutation = useMutation({
     mutationFn: async ({ requestId, data }: { requestId: string; data: { actual_cost: number; completion_notes: string } }) => {
@@ -71,7 +72,7 @@ const RequestDetailModal: React.FC<RequestDetailModalProps> = ({ isOpen, onClose
   });
 
   // Load invoice data using the same pattern as request data
-  const invoiceId = (request as any)?.invoice_id;
+  const invoiceId = (request as unknown as Record<string, unknown>)?.invoice_id as string;
   const { data: invoiceArray } = useInvoiceById(invoiceId || '', {
     enabled: !!invoiceId && isOpen
   });
@@ -93,7 +94,7 @@ const RequestDetailModal: React.FC<RequestDetailModalProps> = ({ isOpen, onClose
       setScheduledStartDate(request.scheduled_start_date ? new Date(request.scheduled_start_date).toISOString().split('T')[0] : '');
       setScheduledDateChanged(false);
     }
-  }, [request?.scheduled_start_date]);
+  }, [request?.scheduled_start_date, request]);
 
   useEffect(() => {
     const handleSnackbarEvent = (event: CustomEvent) => {
@@ -101,14 +102,16 @@ const RequestDetailModal: React.FC<RequestDetailModalProps> = ({ isOpen, onClose
       setSnackbarSeverity(event.detail.severity);
       setSnackbarOpen(true);
     };
-    window.addEventListener('show-snackbar', handleSnackbarEvent as EventListener);
-    return () => window.removeEventListener('show-snackbar', handleSnackbarEvent as EventListener);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    window.addEventListener('show-snackbar', handleSnackbarEvent as any);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return () => window.removeEventListener('show-snackbar', handleSnackbarEvent as any);
   }, []);
 
-  const handleStatusUpdate = async (newStatus: string, date?: string | null) => {
+  const handleStatusUpdate = useCallback(async (newStatus: string, date?: string | null) => {
     if (!request) return;
     await updateStatusMutation.mutateAsync({ requestId: request.id, status: newStatus, scheduledStartDate: date ?? null });
-  };
+  }, [request, updateStatusMutation]);
 
   const handleAcceptQuote = (quoteId: string) => {
     if (!request) return;
@@ -130,7 +133,7 @@ const RequestDetailModal: React.FC<RequestDetailModalProps> = ({ isOpen, onClose
         setSnackbarSeverity('success');
         setSnackbarOpen(true);
       },
-      onError: (error) => {
+      onError: () => {
         setSnackbarMessage('AI triage analysis failed. Please try again.');
         setSnackbarSeverity('error');
         setSnackbarOpen(true);
@@ -138,16 +141,7 @@ const RequestDetailModal: React.FC<RequestDetailModalProps> = ({ isOpen, onClose
     });
   };
 
-  const handleSaveScheduledDate = async () => {
-    if (!request || !scheduledStartDate) return;
-    const utcDate = new Date(scheduledStartDate);
-    await handleStatusUpdate('scheduled', utcDate.toISOString());
-  };
 
-  const handleDateChange = useCallback((date: string) => {
-    setScheduledStartDate(date);
-    setScheduledDateChanged(true);
-  }, []);
 
   const handleCreateInvoice = () => {
     setInvoiceMode('create');
@@ -191,14 +185,14 @@ const RequestDetailModal: React.FC<RequestDetailModalProps> = ({ isOpen, onClose
       await handleStatusUpdate('scheduled', utcDate.toISOString());
       setScheduledDateChanged(false);
       setTimeout(() => onClose(), 1500);
-    } catch (error) {
+    } catch {
       // Error handled by mutation hook
     }
   }, [request, scheduledStartDate, handleStatusUpdate, onClose]);
 
   const handleOpenCompleteModal = useCallback(() => setCompleteModalOpen(true), []);
 
-  const handleConfirmCompletion = useCallback(async (data: { actual_cost: number; completion_notes: string }) => {
+  const handleConfirmCompletion = useCallback(async () => {
     if (!request) return;
     try {
       await updateStatusMutation.mutateAsync({ requestId: request.id, status: 'completed' });
@@ -207,7 +201,7 @@ const RequestDetailModal: React.FC<RequestDetailModalProps> = ({ isOpen, onClose
       setSnackbarOpen(true);
       onClose();
       onUpdateRequest();
-    } catch (error) {
+    } catch {
       setSnackbarMessage('❌ Failed to complete job. Please try again.');
       setSnackbarSeverity('error');
       setSnackbarOpen(true);
@@ -218,7 +212,7 @@ const RequestDetailModal: React.FC<RequestDetailModalProps> = ({ isOpen, onClose
     if (!request) return;
     try {
       await apiClient.patch(`/requests/${request.id}`, addressData);
-      queryClient.invalidateQueries({ queryKey: ['requests'], exact: false });
+      // NOTE: No invalidateQueries here - Supabase realtime handles it.
       setSnackbarMessage('Service address updated successfully!');
       setSnackbarSeverity('success');
       setSnackbarOpen(true);
@@ -229,7 +223,7 @@ const RequestDetailModal: React.FC<RequestDetailModalProps> = ({ isOpen, onClose
       setSnackbarOpen(true);
       throw error;
     }
-  }, [request, queryClient]);
+  }, [request]);
 
   useEffect(() => {
     // --- THE FIX: Use a ref to prevent re-firing the mutation ---
@@ -247,11 +241,11 @@ const RequestDetailModal: React.FC<RequestDetailModalProps> = ({ isOpen, onClose
 
   const isAdmin = profile?.role === 'admin';
   const isReadOnly = ['completed'].includes(request.status);
-  const hasAcceptedQuotes = request.quotes?.some(q => q.status === 'accepted') || false;
-  const isEditable = !isReadOnly && (isAdmin || !hasAcceptedQuotes);
+
+
   const canEditAttachments = !isReadOnly;
   // Allow admin or request owner to edit address
-  const isRequestOwner = profile?.user_id === (request as any).user_id;
+  const isRequestOwner = profile?.user_id === (request as unknown as Record<string, unknown>).user_id;
   const canEditAddress = isAdmin || isRequestOwner;
 
 
@@ -305,8 +299,14 @@ const RequestDetailModal: React.FC<RequestDetailModalProps> = ({ isOpen, onClose
   );
 
   return (
-    <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0,0,0,0.6)', zIndex: 1100, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <Paper elevation={24} sx={{ width: '95%', maxWidth: '800px', height: '90vh', p: 0, position: 'relative', display: 'flex', flexDirection: 'column', bgcolor: '#f4f6f8', overflow: 'hidden' }}>
+    <div
+      style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0,0,0,0.6)', zIndex: 1100, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+    >
+      <Paper
+        elevation={24}
+        onClick={(e) => e.stopPropagation()}
+        sx={{ width: '95%', maxWidth: '800px', height: '90vh', p: 0, position: 'relative', display: 'flex', flexDirection: 'column', bgcolor: '#f4f6f8', overflow: 'hidden' }}
+      >
 
         <ModalHeader
           title={headerTitle}
@@ -331,13 +331,13 @@ const RequestDetailModal: React.FC<RequestDetailModalProps> = ({ isOpen, onClose
             />
 
             <Grid container spacing={3}>
-              <Grid item xs={12} sm={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
                   <Typography variant="body2" sx={{ fontWeight: 'bold', color: 'text.secondary' }}>Status</Typography>
                   <Typography variant="body1" sx={{ textTransform: 'capitalize' }}>{request.status}</Typography>
                 </Box>
               </Grid>
-              <Grid item xs={12} sm={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
                   <Typography variant="body2" sx={{ fontWeight: 'bold', color: 'text.secondary' }}>Service Type</Typography>
                   <Typography variant="body1">{request.problem_category.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}</Typography>
