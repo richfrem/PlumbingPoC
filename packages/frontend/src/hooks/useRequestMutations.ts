@@ -74,6 +74,7 @@ export function useUpdateRequestStatus() {
       }
 
       if (previousRequestDetail) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         queryClient.setQueryData(['request', requestId], (old: any) => {
           if (!old || old.length === 0) return old;
           const first = old[0];
@@ -260,7 +261,7 @@ export function useCreateQuote() {
       });
       window.dispatchEvent(event);
     },
-    onError: (error, variables) => {
+    onError: (error, _variables) => {
       logger.error('useCreateQuote: Error', error);
       const event = new CustomEvent('show-snackbar', {
         detail: {
@@ -317,6 +318,7 @@ export function useSubmitQuoteRequest() {
   // queryClient removed (unused)
 
   return useMutation({
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     mutationFn: async (payload: any) => {
       const response = await apiClient.post('/requests/submit', payload);
       return response.data;
@@ -416,6 +418,7 @@ export function useMarkRequestAsViewed() {
       }
 
       if (previousDetail) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         queryClient.setQueryData(['request', requestId], (old: any) => {
           if (!old || old.length === 0) return old;
           const first = old[0];
@@ -497,6 +500,7 @@ export function useUpdateAddressMutation() {
       address,
     }: {
       requestId: string;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       address: any;
     }) => {
       const response = await apiClient.patch(

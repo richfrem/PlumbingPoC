@@ -58,7 +58,7 @@ const ReviewsSection: React.FC = () => (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div className="text-center mb-16">
         <h2 className="text-4xl font-bold text-gray-900 mb-4">What Our Customers Say</h2>
-        <p className="text-xl text-gray-600">Don't just take our word for it - see what our satisfied customers have to say.</p>
+        <p className="text-xl text-gray-600">Don&apos;t just take our word for it - see what our satisfied customers have to say.</p>
       </div>
       <div className="grid md:grid-cols-3 gap-8">
         {testimonials.map((testimonial, index) => (

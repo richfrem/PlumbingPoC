@@ -24,7 +24,13 @@ interface DashboardProps {
 
 const Dashboard: React.FC<DashboardProps> = ({ requests: allRequests, loading, error, refreshRequests }) => {
   const { profile } = useAuth();
-  const [selectedRequest, setSelectedRequest] = useState<QuoteRequest | null>(null);
+  const [selectedRequestId, setSelectedRequestId] = useState<string | null>(null);
+
+  // Derive selectedRequest from prop + ID state.
+  // This eliminates the need for a syncing useEffect and fixes the set-state-in-effect lint error.
+  const selectedRequest = useMemo(() => {
+    return allRequests.find(r => r.id === selectedRequestId) || null;
+  }, [allRequests, selectedRequestId]);
   const [activeFilterStatus, setActiveFilterStatus] = useState<string>('all');
   const [activePipelineStage, setActivePipelineStage] = useState<string | null>(null);
   const [pipelineFilterStatuses, setPipelineFilterStatuses] = useState<string[]>([]);
@@ -32,9 +38,7 @@ const Dashboard: React.FC<DashboardProps> = ({ requests: allRequests, loading, e
   const [isEmergencyFilter, setIsEmergencyFilter] = useState(false);
   const [dateFilter, setDateFilter] = useState<string>('all');
   const dataGridRef = useRef<HTMLDivElement>(null);
-  // Use a Ref to hold the latest allRequests for event listeners (avoids stale closures)
-  const allRequestsRef = useRef(allRequests);
-  useEffect(() => { allRequestsRef.current = allRequests; }, [allRequests]);
+  // allRequestsRef removed (unused)
 
   // Enable centralized real-time invalidation for admin dashboard
   // Now with debouncing to prevent flickering and race conditions
@@ -46,27 +50,7 @@ const Dashboard: React.FC<DashboardProps> = ({ requests: allRequests, loading, e
       requestStatuses: allRequests.map(r => ({ id: r.id, status: r.status, hasQuotes: r.quotes?.length || 0 })),
       timestamp: new Date().toISOString()
     });
-
-    // Use functional update to avoid stale closure issues.
-    // This ensures we check the CURRENT state, not the captured value.
-    setSelectedRequest((currentSelected) => {
-      if (!currentSelected || allRequests.length === 0) {
-        // If modal is closed (null) or no requests, don't change anything
-        return currentSelected;
-      }
-      const newRequestData = allRequests.find(r => r.id === currentSelected.id);
-      if (newRequestData) {
-        logger.log('📊 Dashboard: updating selectedRequest', {
-          id: newRequestData.id,
-          oldStatus: currentSelected.status,
-          newStatus: newRequestData.status,
-          timestamp: new Date().toISOString()
-        });
-        return newRequestData;
-      }
-      return currentSelected;
-    });
-  }, [allRequests, selectedRequest?.id]);
+  }, [allRequests]);
 
   const filteredRequests = useMemo(() => {
     let requests = allRequests;
@@ -170,20 +154,12 @@ const Dashboard: React.FC<DashboardProps> = ({ requests: allRequests, loading, e
       if (hash.startsWith('#/requests/')) {
         const id = hash.split('/')[2];
         if (id) {
-          // Use the Ref to search in the latest data
-          const found = allRequestsRef.current.find(r => r.id === id);
-          if (found) {
-            setSelectedRequest(found);
-          } else {
-            // If ID exists in URL but not in data (yet), we set null.
-            // Component won't render until data arrives.
-            setSelectedRequest(null);
-          }
+          setSelectedRequestId(id);
           return;
         }
       }
       // Default: If hash is not a request hash, ensure modal is closed
-      setSelectedRequest(null);
+      setSelectedRequestId(null);
     };
 
     // Run once on mount

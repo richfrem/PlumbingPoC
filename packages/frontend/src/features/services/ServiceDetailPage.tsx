@@ -1,5 +1,5 @@
 import React from 'react';
-import { services, ServiceDefinition } from '../../lib/serviceDefinitions';
+import { services } from '../../lib/serviceDefinitions';
 import { ArrowLeft } from 'lucide-react';
 
 interface ServiceDetailPageProps {
@@ -32,10 +32,10 @@ const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ serviceKey }) => 
         <h3 className="text-2xl font-semibold mb-4">More Details Coming Soon</h3>
         <p>This page will include project photos, customer testimonials for this specific service, and a detailed breakdown of our process.</p>
         <button
-            onClick={() => {/* This will need to be wired up to open the quote modal */}}
-            className="mt-6 bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors"
+          onClick={() => {/* This will need to be wired up to open the quote modal */ }}
+          className="mt-6 bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors"
         >
-            Request a Quote for {service.title}
+          Request a Quote for {service.title}
         </button>
       </div>
     </div>

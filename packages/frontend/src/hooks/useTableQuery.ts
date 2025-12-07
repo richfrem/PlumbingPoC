@@ -107,6 +107,7 @@ interface TableQueryOptions<T> extends Omit<UseQueryOptions<T[], Error>, 'queryK
  *   additionalTables: ['quotes', 'users']
  * });
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function useTableQuery<T = any>(
   table: string,
   options: TableQueryOptions<T> = {}
@@ -213,6 +214,7 @@ export function useTableQuery<T = any>(
  */
 
 // Requests with related data
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function useRequestsQuery(userId?: string, options?: Omit<TableQueryOptions<any>, 'userId'>) {
   return useTableQuery('requests', {
     ...options,
@@ -224,6 +226,7 @@ export function useRequestsQuery(userId?: string, options?: Omit<TableQueryOptio
 }
 
 // Quotes for a specific request
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function useQuotesQuery(requestId: string, options?: TableQueryOptions<any>) {
   return useTableQuery('quotes', {
     ...options,
@@ -234,6 +237,7 @@ export function useQuotesQuery(requestId: string, options?: TableQueryOptions<an
 }
 
 // User profile data
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function useProfileQuery(userId: string, options?: TableQueryOptions<any>) {
   return useTableQuery('profiles', {
     ...options,
@@ -244,6 +248,7 @@ export function useProfileQuery(userId: string, options?: TableQueryOptions<any>
 }
 
 // All users (admin only)
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function useUsersQuery(options?: TableQueryOptions<any>) {
   return useTableQuery('users', {
     ...options,

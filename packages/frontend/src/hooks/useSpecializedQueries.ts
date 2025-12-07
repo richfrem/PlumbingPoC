@@ -221,6 +221,7 @@ export function useAdminDashboard() {
  * Get specific invoice by ID
  */
 export function useInvoiceById(invoiceId: string, options?: { enabled?: boolean }) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useTableQuery<any>('invoices', {
     endpoint: `/invoices/${invoiceId}`,
     queryKey: ['invoice', invoiceId],

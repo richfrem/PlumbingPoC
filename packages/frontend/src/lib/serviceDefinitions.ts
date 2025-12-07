@@ -13,21 +13,22 @@ export interface ServiceDefinition {
     instructions: string;
     tools?: AgentTool[];
     handoffs?: AgentHandoff[];
-    outputType?: any;
+    outputType?: unknown;
   };
 }
 
 export interface AgentTool {
   name: string;
   description: string;
-  parameters: any;
-  execute: (input: any) => Promise<any>;
+  parameters: Record<string, unknown>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  execute: (input: any) => Promise<unknown>;
 }
 
 export interface AgentHandoff {
   name: string;
   description: string;
-  agent: any; // Will be Agent instance
+  agent: unknown; // Will be Agent instance
 }
 
 // General Plumbing Agent that can hand off to specialists
@@ -123,7 +124,7 @@ Be conversational but thorough. Use the available tools to validate information 
           },
           execute: async (input: { leak_description: string; drip_rate?: string }) => {
             const severity = input.drip_rate?.includes('steady stream') ? 'high' :
-                           input.drip_rate?.includes('drip') ? 'medium' : 'low';
+              input.drip_rate?.includes('drip') ? 'medium' : 'low';
             return {
               severity,
               urgency: severity === 'high' ? 'immediate' : severity === 'medium' ? 'within 24 hours' : 'schedule soon',
@@ -145,8 +146,8 @@ Be conversational but thorough. Use the available tools to validate information 
           },
           execute: async (input: { leak_location: string; water_flow: string; property_type?: string }) => {
             const isEmergency = input.water_flow.includes('actively') ||
-                              input.leak_location.includes('ceiling') ||
-                              input.leak_location.includes('wall');
+              input.leak_location.includes('ceiling') ||
+              input.leak_location.includes('wall');
             return {
               is_emergency: isEmergency,
               recommended_response_time: isEmergency ? 'within 2 hours' : 'schedule appointment',
@@ -164,9 +165,9 @@ Be conversational but thorough. Use the available tools to validate information 
     description: "Professional installation and replacement for new construction or aging systems.",
     features: ["Full home repiping", "New construction plumbing", "System upgrades"],
     questions: [
-        "Is this for a new construction, a renovation, or a repair of an existing pipe?",
-        "What type of piping material are you considering (e.g., PEX, copper, PVC)?",
-        "What is the approximate length of pipe that needs to be installed or replaced?",
+      "Is this for a new construction, a renovation, or a repair of an existing pipe?",
+      "What type of piping material are you considering (e.g., PEX, copper, PVC)?",
+      "What is the approximate length of pipe that needs to be installed or replaced?",
     ],
   },
   {
@@ -176,9 +177,9 @@ Be conversational but thorough. Use the available tools to validate information 
     description: "Clear clogged drains and prevent future blockages with our expert services.",
     features: ["Kitchen & bathroom drains", "Main line sewer cleaning", "Hydro-jetting"],
     questions: [
-        "Which fixture is clogged (e.g., kitchen sink, toilet, shower)?",
-        "Is the drain completely blocked or just draining slowly?",
-        "Have you tried any chemical drain cleaners yourself?",
+      "Which fixture is clogged (e.g., kitchen sink, toilet, shower)?",
+      "Is the drain completely blocked or just draining slowly?",
+      "Have you tried any chemical drain cleaners yourself?",
     ],
   },
   {
@@ -263,7 +264,7 @@ Be knowledgeable about different water heater types and their pros/cons. Guide c
     icon: "ShowerHead",
     description: "We service all types of plumbing fixtures for your home or business.",
     features: ["Faucets & sinks", "Toilets & bidets", "Showers & tubs"],
-     questions: [
+    questions: [
       "What type of fixture do you need installed or repaired (e.g., faucet, toilet, shower head)?",
       "Do you already have the new fixture, or should we supply one?",
       "Is this a simple replacement or does it require moving plumbing lines?",
@@ -276,9 +277,9 @@ Be knowledgeable about different water heater types and their pros/cons. Guide c
     description: "Safe and certified installation and repair of natural gas lines.",
     features: ["New appliance hookups", "Leak detection & repair", "System installations"],
     questions: [
-        "Is this for a new gas line installation, an extension, or a repair?",
-        "What appliance is the gas line for (e.g., BBQ, stove, fireplace)?",
-        "Do you currently have natural gas service at your property?",
+      "Is this for a new gas line installation, an extension, or a repair?",
+      "What appliance is the gas line for (e.g., BBQ, stove, fireplace)?",
+      "Do you currently have natural gas service at your property?",
     ],
   },
   {
