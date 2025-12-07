@@ -126,10 +126,10 @@ router.get('/request/:requestId', async (req, res) => {
 // Agent tool: Assess leak severity
 router.post('/tools/assess-leak-severity', async (req, res) => {
   try {
-    const { leak_description, drip_rate } = req.body;
+    const { drip_rate } = req.body;
 
     const severity = drip_rate?.includes('steady stream') ? 'high' :
-                   drip_rate?.includes('drip') ? 'medium' : 'low';
+      drip_rate?.includes('drip') ? 'medium' : 'low';
 
     res.json({
       severity,
@@ -145,11 +145,11 @@ router.post('/tools/assess-leak-severity', async (req, res) => {
 // Agent tool: Check emergency status
 router.post('/tools/check-emergency-status', async (req, res) => {
   try {
-    const { leak_location, water_flow, property_type } = req.body;
+    const { leak_location, water_flow } = req.body;
 
     const isEmergency = water_flow.includes('actively') ||
-                      leak_location.includes('ceiling') ||
-                      leak_location.includes('wall');
+      leak_location.includes('ceiling') ||
+      leak_location.includes('wall');
 
     res.json({
       is_emergency: isEmergency,
@@ -165,7 +165,7 @@ router.post('/tools/check-emergency-status', async (req, res) => {
 // Agent tool: Analyze water heater issues
 router.post('/tools/analyze-water-heater-issue', async (req, res) => {
   try {
-    const { symptoms, system_age, system_type } = req.body;
+    const { symptoms, system_age } = req.body;
 
     const age = system_age || 0;
     const shouldReplace = age > 10 || symptoms.includes('no hot water') || symptoms.includes('leaking');
