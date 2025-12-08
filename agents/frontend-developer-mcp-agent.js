@@ -77,7 +77,7 @@ async function implementFeedback(feedbackFilePath) {
       }
 
       // Read the most current content for this iteration
-      let currentSourceCode = fs.readFileSync(absoluteTargetFilePath, 'utf-8');
+      const currentSourceCode = fs.readFileSync(absoluteTargetFilePath, 'utf-8');
 
       // Simple string replacement for this batch model
       const updatedSourceCode = currentSourceCode.replace(old_string, new_string);
