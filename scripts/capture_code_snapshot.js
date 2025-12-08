@@ -83,7 +83,7 @@ const fileSeparatorEnd = '--- END OF FILE';
 
 function appendFileContent(filePath, basePath) {
     const relativePath = './' + path.relative(basePath, filePath).replace(/\\/g, '/');
-    let fileContent = fs.readFileSync(filePath, 'utf8');
+    const fileContent = fs.readFileSync(filePath, 'utf8');
 
     return `${fileSeparatorStart} ${relativePath} ---\n\n${fileContent}\n${fileSeparatorEnd} ---\n\n`;
 }
@@ -133,7 +133,7 @@ try {
     traverseAndCapture(projectRoot);
 
     const fileTreeContent = '# Directory Structure (relative to project root)\n' + fileTreeLines.map(line => '  ' + line).join('\n') + '\n\n';
-    let header = `# Investment Co-Pilot Balanced Snapshot\n\nGenerated On: ${new Date().toISOString()}\n\n{TOKEN_COUNT_PLACEHOLDER}\n\n`;
+    const header = `# Investment Co-Pilot Balanced Snapshot\n\nGenerated On: ${new Date().toISOString()}\n\n{TOKEN_COUNT_PLACEHOLDER}\n\n`;
     const finalContent = header + fileTreeContent + distilledContent;
     const tokenCount = encode(finalContent).length;
     const finalContentWithToken = finalContent.replace('{TOKEN_COUNT_PLACEHOLDER}', `# Mnemonic Weight (Token Count): ~${tokenCount.toLocaleString()} tokens`);
