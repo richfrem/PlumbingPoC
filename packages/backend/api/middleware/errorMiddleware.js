@@ -36,7 +36,7 @@ export default (err, req, res, next) => {
     if (process.env.NODE_ENV === 'development') {
         sendErrorDev(err, res);
     } else {
-        let error = { ...err };
+        const error = { ...err };
         error.message = err.message;
 
         // Future: Add specific error handlers here (e.g. CastError, JWTError)

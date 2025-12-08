@@ -116,7 +116,7 @@ async function analyzeUI(email, password, target) {
     if (loginSuccess) {
       logger.log(`Login successful. Analyzing target: '${target}'`);
 
-      let screenshotPath = path.join(__dirname, `screenshots/${target}-analysis.png`);
+      const screenshotPath = path.join(__dirname, `screenshots/${target}-analysis.png`);
 
       // --- NEW: Mission Script Logic ---
       switch (target) {

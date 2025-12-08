@@ -98,7 +98,7 @@ export async function getInvoice(req, res) {
     const isAdmin = userProfile?.role === 'admin';
 
     // Build query - use explicit FK join like requests do
-    let query = supabase
+    const query = supabase
       .from('invoices')
       .select('*');
 
